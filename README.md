@@ -37,6 +37,7 @@ Payment functions need the Netlify CLI: `npm run netlify` (same as `npx netlify-
    | `012_service_role_grants.sql` | Table access for the server functions. **Required on new Supabase projects**, which no longer grant it by default; without it checkout, payments and enquiries fail with "permission denied" |
 
    There is no 005 any more: the placeholder demo products are in `supabase/samples/sample_products.sql`. Run that only on a test project (fake prices and stock).
+   To fill a store with browsable test data (14 products with sizes, colours and stock, including a sold-out, a made-to-order and a hidden one), paste `supabase/samples/test_products.sql` into the SQL Editor. Every slug starts with `test-`, and the last lines of the file show how to remove them all.
 
    **Easier: `npm run db:migrate`.** Set `DATABASE_URL` to the connection string from Supabase → Connect (in your shell, or in the git-ignored `.env`), then run it. It applies only the files that have not run yet, one transaction per file, and records them in the same history table the Supabase CLI uses. `npm run db:migrate -- --status` lists applied and pending files without changing anything.
 3. Authentication → URL Configuration: set **Site URL** to your Netlify URL and add Redirect URLs `https://YOUR-SITE/login` and `https://YOUR-SITE/reset-password` (plus `http://localhost:5173/**` for local work).
@@ -110,6 +111,10 @@ Environment variables (names only, set the values in Netlify → Site settings �
 
 After deploying, check that all 15 functions appear under Netlify → Functions, and that `housekeeping` shows as scheduled.
 
+**The `VITE_` values are baked into the site when it is built**, so after adding or changing one, run Netlify → Deploys → Trigger deploy → *Clear cache and deploy site*. Until then the site shows "Setup needed: Supabase keys are not configured yet".
+
+**Deploy fails with "Secrets scanning found secrets in build output"?** Netlify fails a build when the value of a variable marked *secret* appears in the built site. The public values (the `VITE_` ones, `SUPABASE_URL`, `SITE_URL`, the mail addresses) must appear there, so `netlify.toml` lists them in `SECRETS_SCAN_OMIT_KEYS`. Keep that list in step with the table above, and never add the real secrets to it.
+
 ### How payment is secured
 1. `create-razorpay-order` checks the user's Supabase token, loads **prices and stock from the database**, calculates shipping on the server, then calls the database function `create_online_order`. That function creates the order, its items, a 30-minute stock hold and the coupon hold in one transaction. Then it creates the Razorpay order.
 2. After checkout, `verify-payment` checks the HMAC signature **and** re-fetches the payment from Razorpay, then calls the database function `mark_payment_paid`, which is atomic and idempotent.
@@ -150,6 +155,6 @@ After deploying, check that all 15 functions appear under Netlify → Functions,
 
 ## 7. Status
 **Implemented:** storefront (home layout, shop with working filters, search with suggestions, popularity sort, New arrivals, Amazon-style product pages with delivery check, wishlist, recently viewed, related rail), cart/checkout with discounts, coupons and pincode autofill, enquiry/bulk/contact forms (WhatsApp and/or email), bulk quote builder, GST invoices, newsletter, Instagram grid, SEO (titles, descriptions, product schema, sitemap, robots), optional Analytics/Pixel with consent; admin (dashboard charts, products with SEO fields, categories, offers & coupons, site content, banners, videos, reviews, orders incl. manual orders and customer emails, enquiries, newsletter, quote builder, staff, settings).
-**Executed:** `npm install`, `npm run typecheck`, `npm run build`, and `npm test`: 38 logic checks, 15 function checks, and 35 database checks, run twice (with the default privileges of new and of older Supabase projects). The database checks run all migrations on Postgres and cover payments, stock, coupons, invoices and row-level security. All 15 functions bundle with esbuild. The storefront and admin pages are the design of the first commit; only the enquiry file upload works differently behind the scenes (secure upload links). The database tests need about 1 GB of free memory.
+**Executed:** `npm install`, `npm run typecheck`, `npm run build`, and `npm test`: 38 logic checks, 15 function checks, and 36 database checks, run twice (with the default privileges of new and of older Supabase projects). The database checks run all migrations on Postgres and cover payments, stock, coupons, invoices and row-level security. All 15 functions bundle with esbuild. The storefront and admin pages are the design of the first commit; only the enquiry file upload works differently behind the scenes (secure upload links). The database tests need about 1 GB of free memory.
 **Not executed:** the migrations on a real Supabase project, the functions on Netlify, Razorpay test payments, Resend email, and the storefront in a browser.
 **You still need to do:** run migrations 001–004 and 006–012 (section 2), set the Netlify variables, deploy, then work through `TESTING.md`.

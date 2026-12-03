@@ -476,5 +476,26 @@ await test('purge_housekeeping removes old rate-limit rows and leftover holds', 
   assert.equal((await one(`select count(*)::int as n from public.rate_limits where key = 'old'`)).n, 0);
 });
 
+const TEST_PRODUCTS_SQL = readFileSync('supabase/samples/test_products.sql', 'utf8');
+// The fixtures above also use "test-" slugs, so the checks below leave those three out.
+const DEMO = `slug like 'test-%' and slug not in ('test-tee', 'test-mto', 'test-hidden')`;
+await test('test-product data: 14 products with categories and 171 variants, safe to run twice, and the odd cases are there', async () => {
+  await db.exec(TEST_PRODUCTS_SQL);
+  const count = async () => (await one(`select (select count(*)::int from public.products where ${DEMO}) as p,
+    (select count(*)::int from public.product_variants v join public.products p on p.id = v.product_id where p.slug like 'test-%' and p.slug not in ('test-tee', 'test-mto', 'test-hidden')) as v`));
+  assert.deepEqual(await count(), { p: 14, v: 171 });
+  await db.exec(TEST_PRODUCTS_SQL);                                                   // a second run must change nothing
+  assert.deepEqual(await count(), { p: 14, v: 171 });
+  assert.equal((await one(`select count(*)::int as n from public.products where ${DEMO} and category_id is null`)).n, 0);
+  assert.equal((await as('anon', () => one(`select count(*)::int as n from public.products where ${DEMO}`))).n, 13);  // the hidden one stays hidden
+  const odd = await one(`select
+    (select count(*)::int from public.product_variants where sku = 'TEST-HOOD-XL-BLACK' and stock = 0) as one_size_out,
+    (select count(*)::int from public.product_variants v join public.products p on p.id = v.product_id where p.slug = 'test-sold-out-vest' and v.stock > 0) as sold_out_in_stock,
+    (select min_order_qty from public.products where slug = 'test-custom-team-jersey') as mto_min,
+    (select made_to_order from public.products where slug = 'test-custom-team-jersey') as mto,
+    (select count(*)::int from public.product_variants where sku in ('TEST-RNT-XXL-RED', 'TEST-PQP-S-MAROON') and stock = 3) as low_stock`);
+  assert.deepEqual(odd, { one_size_out: 1, sold_out_in_stock: 0, mto_min: 30, mto: true, low_stock: 2 });
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

@@ -23,6 +23,11 @@
 [build.environment]
   # Node 20 reached end of life in April 2026.
   NODE_VERSION = "22"
+  # Netlify's secrets scan fails a deploy when the value of a variable marked "secret" shows up in the built site or the repo.
+  # These are public by design (the browser needs them) or are plain contact details, so they are skipped. The real secrets
+  # (SUPABASE_SERVICE_ROLE_KEY, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET, RESEND_API_KEY, NEWSLETTER_SECRET,
+  # INSTAGRAM_ACCESS_TOKEN) are NOT listed, so they stay protected.
+  SECRETS_SCAN_OMIT_KEYS = "VITE_SUPABASE_URL,VITE_SUPABASE_ANON_KEY,VITE_RAZORPAY_KEY_ID,VITE_WHATSAPP_NUMBER,VITE_INDIAMART_URL,VITE_SITE_URL,VITE_THEME,SUPABASE_URL,RAZORPAY_KEY_ID,SITE_URL,MAIL_FROM,MAIL_TO_SALES"
 
 [[redirects]]
   from = "/sitemap.xml"

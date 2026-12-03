@@ -10,7 +10,9 @@ const PRODUCTS = ['Comfort tee', 'Tank top', 'Stringer', 'Vest / sleeveless', 'H
 const FABRICS = ['Cotton', 'Polyester', 'Dry-fit', 'Blended', 'Not sure'];
 const PLACEMENTS = ['Front chest', 'Front centre', 'Back', 'Sleeve', 'Multiple'];
 const MAX_FILE = 10 * 1024 * 1024;
-const OK_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml', 'application/pdf'];
+// No SVG: it can carry scripts that run when an admin opens it. Must match enquiry-upload-url and the bucket.
+const OK_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+const TYPES_HINT = 'Use JPG, PNG, WebP or PDF under 10 MB.';
 
 export interface EnquiryExtra { details?: Record<string, string>; message?: string }
 export interface EnquiryDefaults { quantity?: number; product?: string; fabric?: string; gsm?: number }
@@ -28,13 +30,16 @@ export default function EnquiryForm({ kind, title, extra, defaults }: { kind: Ki
     const g = (k: string) => String(fd.get(k) ?? '').trim();
     setBusy(true);
     try {
+      // Files go up through one-time signed URLs from the server (visitors cannot write to the bucket directly).
       const paths: string[] = [];
-      for (const f of files) {
-        const ext = (f.name.split('.').pop() || 'bin').replace(/[^a-z0-9]/gi, '').slice(0, 5);
-        const path = `incoming/${crypto.randomUUID()}.${ext}`;
-        const { error } = await supabase.storage.from('enquiry-uploads').upload(path, f, { contentType: f.type, upsert: false });
-        if (error) throw new Error('Upload failed. Use JPG, PNG, WebP, SVG or PDF under 10 MB.');
-        paths.push(path);
+      if (files.length) {
+        const { uploads } = await callFunction<{ uploads: { path: string; token: string }[] }>('enquiry-upload-url', { files: files.map((f) => ({ type: f.type, size: f.size })) });
+        for (let i = 0; i < files.length; i++) {
+          const { path, token } = uploads[i];
+          const { error } = await supabase.storage.from('enquiry-uploads').uploadToSignedUrl(path, token, files[i], { contentType: files[i].type });
+          if (error) throw new Error(`Upload failed. ${TYPES_HINT}`);
+          paths.push(path);
+        }
       }
       const details: Record<string, string> = {};
       for (const k of ['product', 'fabric', 'gsm', 'color', 'sizes', 'method', 'placement', 'deadline', 'customer_type']) if (g(k)) details[k] = g(k);
@@ -58,7 +63,7 @@ export default function EnquiryForm({ kind, title, extra, defaults }: { kind: Ki
   const onFiles = (list: FileList | null) => {
     const arr = Array.from(list ?? []).slice(0, 5);
     const bad = arr.find((f) => f.size > MAX_FILE || !OK_TYPES.includes(f.type));
-    if (bad) { setErr(`"${bad.name}" is not allowed. Use JPG, PNG, WebP, SVG or PDF under 10 MB.`); return; }
+    if (bad) { setErr(`"${bad.name}" is not allowed. ${TYPES_HINT}`); return; }
     setErr(''); setFiles(arr);
   };
   const showProduct = kind !== 'contact';

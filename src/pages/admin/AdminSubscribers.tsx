@@ -4,6 +4,7 @@ import { supabase } from '../../lib/supabase';
 import { callFunction } from '../../lib/api';
 import { dateFmt } from '../../lib/format';
 import type { Subscriber } from '../../lib/types';
+import { PageHeader } from '../../components/app-ui';
 
 interface Campaign { id: string; subject: string; sent_count: number; created_at: string }
 export default function AdminSubscribers() {
@@ -24,9 +25,8 @@ export default function AdminSubscribers() {
     catch (e) { setMsg((e as Error).message); } finally { setBusy(false); }
   };
   return (
-    <div><h1 className="h-display text-3xl">Subscribers & offers email</h1>
-      <p className="text-sm text-ink-500">People join from the website footer and must confirm by email first. Every email you send has an unsubscribe link.</p>
-      <div className="mt-5 grid grid-cols-3 gap-4">{[['Subscribed', confirmed.length], ['Awaiting confirmation', pending.length], ['Unsubscribed', subs.length - confirmed.length - pending.length]].map(([k, v]) => <div key={String(k)} className="gloss-card p-4"><div className="relative z-10"><p className="text-[11px] uppercase tracking-wider text-ink-500">{k}</p><p className="mt-1 font-display text-2xl font-bold">{v}</p></div></div>)}</div>
+    <div><PageHeader title="Subscribers & offers email" description="People join from the website footer and must confirm by email first. Every email you send has an unsubscribe link." />
+      <div className="mt-5 grid grid-cols-3 gap-4">{[['Subscribed', confirmed.length], ['Awaiting confirmation', pending.length], ['Unsubscribed', subs.length - confirmed.length - pending.length]].map(([k, v]) => <div key={String(k)} className="gloss-card p-4"><div className="relative z-10"><p className="text-[13px] uppercase tracking-wider text-ink-500">{k}</p><p className="mt-1 font-display text-2xl font-bold">{v}</p></div></div>)}</div>
       <section className="glass mt-6 space-y-3 rounded-3xl p-5 sm:p-6"><h2 className="font-display font-semibold">Write an email</h2>
         <div><label className="label" htmlFor="nl-s">Subject</label><input id="nl-s" className="field" maxLength={150} value={subject} onChange={(e) => setSubject(e.target.value)} /></div>
         <div><label className="label" htmlFor="nl-b">Message</label><textarea id="nl-b" rows={7} className="field" maxLength={8000} value={body} onChange={(e) => setBody(e.target.value)} placeholder={'New gym shorts are here!\n\nUse code WELCOME10 for 10% off this week.\nhttps://yourshop.com/shop'} /><p className="mt-1 text-xs text-ink-500">Blank line = new paragraph. Links turn clickable automatically.</p></div>

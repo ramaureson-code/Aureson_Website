@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Check } from 'lucide-react';
+import { Check, Truck } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import type { Order } from '../lib/types';
 import { Empty, PageHero, Spinner } from '../components/ui';
+import { StatusBadge } from '../components/app-ui';
 import { dateFmt, inr, STATUS_LABEL } from '../lib/format';
 
 const STEPS = ['paid', 'processing', 'shipped', 'delivered'] as const;
@@ -27,7 +28,7 @@ export default function Orders() {
               <div className="relative z-10">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div><h2 className="font-display text-lg font-semibold">{o.order_number}</h2><p className="text-xs text-ink-500">{dateFmt(o.created_at)}</p></div>
-                  <span className={`chip ${o.status === 'cancelled' || o.status === 'refunded' ? 'bg-ink text-white' : o.status === 'pending_payment' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700'}`}>{STATUS_LABEL[o.status]}</span>
+                  <StatusBadge status={o.status} />
                 </div>
                 {idx >= 0 && (
                   <ol className="my-6 grid grid-cols-4 gap-2" aria-label="Order progress">
@@ -42,7 +43,7 @@ export default function Orders() {
                 <ul className="mt-3 divide-y divide-ink/5 text-sm">{o.order_items?.map((it) => <li key={it.id} className="flex justify-between py-2"><span>{it.product_name} <span className="text-ink-500">({it.color}/{it.size}) × {it.quantity}</span></span><span>{inr(it.unit_price * it.quantity)}</span></li>)}</ul>
                 <div className="mt-3 flex flex-wrap justify-between gap-2 border-t border-ink/10 pt-3 text-sm"><span className="text-ink-500">Shipping {inr(o.shipping)}</span><strong>Total {inr(o.total)}</strong></div>
                 {o.invoice_number && <p className="mt-3"><Link to={`/invoice/${o.id}`} className="btn btn-ghost btn-sm">Download invoice</Link></p>}
-                {o.tracking_number && <p className="mt-3 rounded-xl bg-pearl-100 p-3 text-sm">Courier: <strong>{o.courier || '—'}</strong> · Tracking no: <strong>{o.tracking_number}</strong></p>}
+                {o.tracking_number && <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border bg-white p-3.5 text-[15px]" style={{ borderColor: 'var(--line)' }}><Truck size={16} className="text-ink-500" aria-hidden />Courier: <strong>{o.courier || '—'}</strong> · Tracking no: <strong>{o.tracking_number}</strong></p>}
               </div>
             </motion.article>
           );

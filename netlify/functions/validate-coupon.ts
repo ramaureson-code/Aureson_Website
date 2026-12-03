@@ -1,20 +1,11 @@
-import type { Handler } from '@netlify/functions';
-import { adminClient, json, requireUser } from './_lib';
-import { buildQuote, QuoteError } from './_pricing';
+import { adminClient, endpoint, json, mustBeUser, readJson } from './_lib';
+import { buildQuote } from './_pricing';
 
-/** Checkout preview: server-side price, discount, coupon and shipping for the current cart. */
-export const handler: Handler = async (event) => {
-  if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
-  try {
-    const db = adminClient();
-    const user = await requireUser(db, event.headers);
-    if (!user) return json(401, { error: 'Please sign in.' });
-    const b = JSON.parse(event.body || '{}') as { items?: unknown; state?: string; couponCode?: string };
-    const q = await buildQuote(db, b.items, b.state || null, b.couponCode, user.id);
-    return json(200, { valid: true, subtotal: q.subtotal, listTotal: q.listTotal, couponAmount: q.couponAmount, couponCode: q.couponCode, shipping: q.shipping, total: q.total });
-  } catch (e) {
-    if (e instanceof QuoteError) return json(e.status, { valid: false, error: e.message });
-    console.error('validate-coupon failed', e);
-    return json(500, { valid: false, error: 'Could not check the coupon.' });
-  }
-};
+/** Checkout preview: server-side price, discount, coupon and shipping for the current cart. Counts no coupon use. */
+export const handler = endpoint({ name: 'validate-coupon', methods: ['POST'], failMessage: 'Could not check the coupon.', errorExtra: { valid: false } }, async (event) => {
+  const db = adminClient();
+  const user = await mustBeUser(db, event.headers);
+  const b = readJson(event);
+  const q = await buildQuote(db, b.items, typeof b.state === 'string' && b.state ? b.state : null, b.couponCode, user.id);
+  return json(200, { valid: true, subtotal: q.subtotal, listTotal: q.listTotal, couponAmount: q.couponAmount, couponCode: q.couponCode, shipping: q.shipping, total: q.total });
+});

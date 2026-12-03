@@ -6,7 +6,7 @@ export const handler: Handler = async () => {
   const headers = { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=3600' };
   if (!token) return { statusCode: 200, headers, body: JSON.stringify({ items: [] }) };
   try {
-    const res = await fetch(`https://graph.instagram.com/me/media?fields=id,media_type,media_url,thumbnail_url,permalink&limit=8&access_token=${encodeURIComponent(token)}`);
+    const res = await fetch(`https://graph.instagram.com/me/media?fields=id,media_type,media_url,thumbnail_url,permalink&limit=8&access_token=${encodeURIComponent(token)}`, { signal: AbortSignal.timeout(5000) });
     if (!res.ok) { console.error('Instagram feed error', res.status); return { statusCode: 200, headers, body: JSON.stringify({ items: [] }) }; }
     const j = (await res.json()) as { data?: { media_type: string; media_url?: string; thumbnail_url?: string; permalink: string }[] };
     const items = (j.data ?? []).map((m) => ({ image: m.media_type === 'VIDEO' ? m.thumbnail_url : m.media_url, video: m.media_type === 'VIDEO' ? m.media_url : undefined, link: m.permalink })).filter((x) => x.image && x.link);

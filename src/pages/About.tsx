@@ -1,8 +1,10 @@
 import { useRef } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight } from 'lucide-react';
 import { PageHero } from '../components/ui';
-import { Item, Reveal, Stagger, Tilt, fadeUp, stagger } from '../components/motion';
-import { SITE } from '../lib/config';
+import { lines } from '../components/Hero';
+import { Reveal, Tilt, fadeUp, stagger } from '../components/motion';
 import { useContent } from '../lib/content';
 
 /** The founder photo drifts slightly against the scroll and tilts with the pointer (mouse only). */
@@ -28,26 +30,26 @@ function FounderPhoto({ name, img, initials }: { name: string; img: string; init
 }
 
 export default function About() {
-  const c = { title: useContent('about_title'), intro: useContent('about_intro'), p1: useContent('about_p1'), p2: useContent('about_p2'), p3: useContent('about_p3'), img: useContent('about_image') };
+  const c = { title: useContent('about_title'), intro: useContent('about_intro'), p1: useContent('about_p1'), p2: useContent('about_p2'), p3: useContent('about_p3'), img: useContent('about_image'), h2: useContent('about_h2'), bandTitle: useContent('about_band_title'), bandText: useContent('about_band_text') };
   const f = {
     title: useContent('founder_title'), name: useContent('founder_name').trim(), role: useContent('founder_role'), img: useContent('founder_image'),
     points: useContent('founder_points').split('\n').map((s) => s.trim()).filter(Boolean),
   };
   const initials = f.name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
-  const stats = [['2022', 'Established'], ['30+', 'Colours'], ['140–400', 'GSM fabrics'], [`${SITE.moq} pcs`, 'Minimum bulk order']];
   return (
     <>
       <PageHero eyebrow="About us" title={c.title}>{c.intro}</PageHero>
-      <div className="container-x grid items-center gap-10 pb-8 lg:grid-cols-2">
+      <div className="container-x grid items-center gap-10 pb-14 sm:pb-20 lg:grid-cols-[1fr_1fr] lg:gap-24">
         <Reveal>
-          <div className="space-y-4 leading-relaxed text-ink-600">
-            <p>{c.p1}</p><p>{c.p2}</p><p>{c.p3}</p>
+          <div className="photo-zoom aspect-[4/5] overflow-hidden rounded-lg bg-cement-400 sm:aspect-[1/1.03]">
+            <img src={c.img} alt="Aureson Polo T-shirt worn by a model" className="h-full w-full object-cover object-top" loading="lazy" />
           </div>
         </Reveal>
         <Reveal delay={0.1}>
-          <Tilt max={5}>
-            <div className="glass grid place-items-center rounded-[2.5rem] p-10"><img src={c.img} alt="Aureson — Be sportive" className="about-float w-full max-w-xs" loading="lazy" /></div>
-          </Tilt>
+          <p className="kicker">This is Aureson</p>
+          <h2 className="display-md mt-5">{lines(c.h2).map((l) => <span key={l} className="block">{l}</span>)}</h2>
+          <div className="mt-8 space-y-5 text-[15px] leading-[1.9] text-ink-600"><p>{c.p1}</p><p>{c.p2}</p><p>{c.p3}</p></div>
+          <Link to="/custom-tshirts" className="btn btn-primary mt-9 gap-8">Let&apos;s create together <ArrowUpRight size={16} /></Link>
         </Reveal>
       </div>
       {f.name && (
@@ -72,9 +74,12 @@ export default function About() {
           </Reveal>
         </section>
       )}
-      <Stagger className="container-x grid grid-cols-2 gap-4 py-8 lg:grid-cols-4">
-        {stats.map(([a, b]) => <Item key={b}><div className="gloss-card p-6 text-center"><div className="relative z-10"><div className="font-display text-3xl font-bold text-brand-500">{a}</div><div className="mt-1 text-sm text-ink-500">{b}</div></div></div></Item>)}
-      </Stagger>
+      <section className="mt-6 bg-pearl-200 sm:mt-10" aria-labelledby="about-band">
+        <Reveal className="container-x grid gap-8 py-16 sm:py-20 lg:grid-cols-2 lg:gap-24">
+          <div><p className="micro-caps text-ink-600">From idea to apparel</p><h2 id="about-band" className="mt-7 font-display text-[1.9rem] font-medium leading-tight tracking-tight text-ink sm:text-[2.2rem]">{lines(c.bandTitle).map((l) => <span key={l} className="block">{l}</span>)}</h2></div>
+          <div className="max-w-md"><p className="text-[15px] leading-[1.9] text-ink-600">{c.bandText}</p><Link to="/contact" className="arrow-link mt-6">Talk to our team <ArrowUpRight size={15} /></Link></div>
+        </Reveal>
+      </section>
     </>
   );
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { DEFAULT_SHIPPING, type ShippingConfig } from '../../../shared/shipping';
+import { PageHeader } from '../../components/app-ui';
 
 export default function AdminSettings() {
   const [ship, setShip] = useState<ShippingConfig>(DEFAULT_SHIPPING);
@@ -12,7 +13,7 @@ export default function AdminSettings() {
   };
   const num = (k: keyof ShippingConfig) => (e: React.ChangeEvent<HTMLInputElement>) => setShip({ ...ship, [k]: Math.max(0, Number(e.target.value)) });
   return (
-    <div className="max-w-2xl space-y-8"><h1 className="h-display text-3xl">Settings</h1><p role="status" className="text-sm text-brand-600">{msg}</p>
+    <div className="max-w-2xl space-y-8"><PageHeader title="Settings" description="Shipping rates, the announcement bar and other shop settings." /><p role="status" className="text-sm text-brand-600">{msg}</p>
       <section className="glass space-y-3 rounded-2xl p-5"><h2 className="font-display font-semibold">Shipping rates (₹)</h2>
         <div className="grid gap-3 sm:grid-cols-3"><div><label className="label" htmlFor="adminsettings-f1">Tamil Nadu per kg</label><input id="adminsettings-f1" type="number" className="field" value={ship.tn_per_kg} onChange={num('tn_per_kg')} /></div>
           <div><label className="label" htmlFor="adminsettings-f2">India per slab</label><input id="adminsettings-f2" type="number" className="field" value={ship.india_per_slab} onChange={num('india_per_slab')} /></div>

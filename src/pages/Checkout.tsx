@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Lock, ShieldCheck } from 'lucide-react';
 import { PageHero, Empty } from '../components/ui';
 import { priceCart, useCart, type CartLine } from '../lib/cart';
 import { useAuth } from '../lib/auth';
@@ -102,7 +103,8 @@ export default function Checkout() {
     <>
       <PageHero eyebrow="Checkout" title="Delivery & payment" />
       <form onSubmit={pay} className="container-x grid gap-8 pb-8 lg:grid-cols-[1fr_24rem]">
-        <div className="glass grid gap-4 rounded-3xl p-6 sm:grid-cols-2 sm:p-8">
+        <div className="glass grid content-start gap-4 rounded-3xl p-6 sm:grid-cols-2 sm:p-8">
+          <div className="sm:col-span-2"><h2 className="font-display text-xl font-semibold">Delivery address</h2><p className="mt-1 text-sm text-ink-500">Where should we send your order?</p></div>
           <div className="sm:col-span-2"><label className="label" htmlFor="name">Full name</label><input id="name" required className="field" value={f.name} onChange={set('name')} autoComplete="name" /></div>
           <div><label className="label" htmlFor="phone">Phone / WhatsApp</label><input id="phone" required inputMode="tel" className="field" value={f.phone} onChange={set('phone')} autoComplete="tel" /></div>
           <div><label className="label" htmlFor="email">Email</label><input id="email" disabled className="field opacity-70" value={user?.email ?? ''} /></div>
@@ -130,7 +132,8 @@ export default function Checkout() {
             <ul className="flex flex-wrap gap-2 text-xs font-semibold">{['UPI', 'Cards', 'Net banking', 'Wallets', 'EMI', 'Pay Later'].map((m) => <li key={m} className="rounded-full border border-ink/10 bg-cement-100 px-3 py-1.5">{m}</li>)}</ul></div>
           <p className="mt-3 text-xs text-ink-500">The final amount is confirmed securely on our server. EMI and Pay Later show only when your card or order is eligible. Cash on delivery is not available.</p>
           {err && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-700">{err}</p>}
-          <button disabled={busy} className="btn btn-primary mt-5 w-full">{busy ? 'Processing…' : `Pay ${inr(total)}`}</button>
+          <button disabled={busy} aria-busy={busy || undefined} className="btn btn-primary mt-5 w-full">{busy ? 'Processing…' : <><Lock size={16} aria-hidden /> {`Pay ${inr(total)}`}</>}</button>
+          <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-sm text-ink-500"><ShieldCheck size={15} aria-hidden /> Secure payment by Razorpay</p>
         </aside>
       </form>
     </>

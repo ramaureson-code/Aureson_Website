@@ -5,6 +5,8 @@ import type { Profile } from './types';
 
 interface AuthCtx {
   session: Session | null; user: User | null; profile: Profile | null; loading: boolean; isAdmin: boolean;
+  /** Signed in, but the profiles row could not be read (missing, or blocked). Lets pages say so instead of waiting forever. */
+  profileMissing: boolean;
   signIn: (email: string, password: string) => Promise<string | null>;
   signUp: (email: string, password: string, fullName: string, phone: string) => Promise<string | null>;
   signOut: () => Promise<void>;
@@ -29,11 +31,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(isSupabaseConfigured);
+  const [profileStatus, setProfileStatus] = useState<'idle' | 'loading' | 'ready' | 'missing'>('idle');
 
   const loadProfile = useCallback(async (uid: string | undefined) => {
-    if (!uid) { setProfile(null); return; }
+    if (!uid) { setProfile(null); setProfileStatus('idle'); return; }
     const { data } = await supabase.from('profiles').select('id,email,full_name,phone,role').eq('id', uid).maybeSingle();
     setProfile((data as Profile) ?? null);
+    setProfileStatus(data ? 'ready' : 'missing');
   }, []);
 
   useEffect(() => {
@@ -44,6 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
     const { data: sub } = supabase.auth.onAuthStateChange((_evt, s) => {
       setSession(s);
+      setProfileStatus(s?.user ? 'loading' : 'idle');
       // Defer to avoid deadlocking the auth callback.
       setTimeout(() => loadProfile(s?.user.id), 0);
     });
@@ -51,7 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [loadProfile]);
 
   const value = useMemo<AuthCtx>(() => ({
-    session, user: session?.user ?? null, profile, loading, isAdmin: profile?.role === 'admin',
+    session, user: session?.user ?? null, profile, loading, isAdmin: profile?.role === 'admin', profileMissing: profileStatus === 'missing',
     signIn: async (email, password) => friendlyAuthError((await supabase.auth.signInWithPassword({ email, password })).error?.message),
     signUp: async (email, password, fullName, phone) =>
       friendlyAuthError((await supabase.auth.signUp({ email, password, options: { data: { full_name: fullName, phone }, emailRedirectTo: window.location.origin + '/login' } })).error?.message),
@@ -60,7 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       friendlyAuthError((await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/reset-password' })).error?.message),
     updatePassword: async (password) => friendlyAuthError((await supabase.auth.updateUser({ password })).error?.message),
     refreshProfile: () => loadProfile(session?.user.id),
-  }), [session, profile, loading, loadProfile]);
+  }), [session, profile, loading, profileStatus, loadProfile]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

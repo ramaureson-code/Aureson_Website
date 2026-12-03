@@ -4,8 +4,11 @@ import { supabase } from '../../lib/supabase';
 import { FIELDS, parseJsonList, type Field } from '../../lib/contentRegistry';
 import { useContentReload } from '../../lib/content';
 import { MediaField, Saved } from './AdminKit';
+import { PageHeader } from '../../components/app-ui';
 
-type Pair = { q: string; a: string }; type Step = { title: string; text: string };
+type Pair = { q: string; a: string }; type Step = { t: string; d: string };
+/** Steps are read as { t, d }; the first version of this editor saved { title, text }, so both are accepted. */
+const toStep = (x: unknown): Step => { const o = (x ?? {}) as Record<string, unknown>; return { t: String(o.t ?? o.title ?? ''), d: String(o.d ?? o.text ?? '') }; };
 
 export default function AdminContent() {
   const reload = useContentReload();
@@ -39,8 +42,8 @@ export default function AdminContent() {
       return <div><label className="label">{f.label}</label>{f.hint && <p className="mb-2 text-xs text-ink-500">{f.hint}</p>}<div className="space-y-3">{list.map((x, i) => <div key={i} className="glass space-y-2 rounded-2xl p-3"><MediaField label={`Post ${i + 1} image`} value={x.image} onChange={(v) => up(list.map((y, n) => n === i ? { ...y, image: v } : y))} /><MediaField label={`Post ${i + 1} video (optional, plays muted on the tile)`} accept="video/mp4,video/webm" value={x.video ?? ''} onChange={(v) => up(list.map((y, n) => n === i ? { ...y, video: v } : y))} /><input className="field !py-2" aria-label="Post link" placeholder="https://www.instagram.com/p/… (empty = opens your Instagram page)" value={x.link} onChange={(e) => up(list.map((y, n) => n === i ? { ...y, link: e.target.value } : y))} /><button type="button" className="text-xs font-semibold text-brand-600" onClick={() => up(list.filter((_, n) => n !== i))}><Trash2 size={12} className="mr-1 inline" />Remove</button></div>)}</div>{list.length < 8 && <button type="button" className="btn btn-ghost btn-sm mt-3" onClick={() => up([...list, { image: '', video: '', link: '' }])}><Plus size={14} /> Add post</button>}</div>;
     }
     if (f.type === 'steps') {
-      const list = parseJsonList<Step>(get(f), f.default); const up = (l: Step[]) => set(f.key, JSON.stringify(l));
-      return <div><label className="label">{f.label}</label><div className="space-y-3">{list.map((x, i) => <div key={i} className="glass space-y-2 rounded-2xl p-3"><input className="field !py-2" aria-label="Step title" placeholder="Title" value={x.title} onChange={(e) => up(list.map((y, n) => n === i ? { ...y, title: e.target.value } : y))} /><textarea className="field !py-2" rows={2} aria-label="Step text" placeholder="Text" value={x.text} onChange={(e) => up(list.map((y, n) => n === i ? { ...y, text: e.target.value } : y))} /><button type="button" className="text-xs font-semibold text-brand-600" onClick={() => up(list.filter((_, n) => n !== i))}><Trash2 size={12} className="mr-1 inline" />Remove</button></div>)}</div><button type="button" className="btn btn-ghost btn-sm mt-3" onClick={() => up([...list, { title: '', text: '' }])}><Plus size={14} /> Add step</button></div>;
+      const list = parseJsonList<unknown>(get(f), f.default).map(toStep); const up = (l: Step[]) => set(f.key, JSON.stringify(l));
+      return <div><label className="label">{f.label}</label><div className="space-y-3">{list.map((x, i) => <div key={i} className="glass space-y-2 rounded-2xl p-3"><input className="field !py-2" aria-label="Step title" placeholder="Title" value={x.t} onChange={(e) => up(list.map((y, n) => n === i ? { ...y, t: e.target.value } : y))} /><textarea className="field !py-2" rows={2} aria-label="Step text" placeholder="Text" value={x.d} onChange={(e) => up(list.map((y, n) => n === i ? { ...y, d: e.target.value } : y))} /><button type="button" className="text-xs font-semibold text-brand-600" onClick={() => up(list.filter((_, n) => n !== i))}><Trash2 size={12} className="mr-1 inline" />Remove</button></div>)}</div><button type="button" className="btn btn-ghost btn-sm mt-3" onClick={() => up([...list, { t: '', d: '' }])}><Plus size={14} /> Add step</button></div>;
     }
     if (f.type === 'textarea') return <div><label className="label" htmlFor={f.key}>{f.label}</label><textarea id={f.key} rows={f.key.startsWith('policy_') ? 12 : 4} className="field" value={get(f)} onChange={(e) => set(f.key, e.target.value)} />{f.hint && <p className="mt-1 text-xs text-ink-500">{f.hint}</p>}</div>;
     return <div><label className="label" htmlFor={f.key}>{f.label}</label><input id={f.key} className="field" value={get(f)} onChange={(e) => set(f.key, e.target.value)} /></div>;
@@ -48,8 +51,7 @@ export default function AdminContent() {
 
   return (
     <div>
-      <h1 className="h-display text-3xl">Site content</h1>
-      <p className="text-sm text-ink-500">Edit any text or image on the website. Each block saves on its own and goes live immediately. “Reset” returns it to the original wording.</p>
+      <PageHeader title="Site content" description="Edit any text or image on the website. Each block saves on its own and goes live immediately. “Reset” returns it to the original wording." />
       <div className="no-scrollbar mt-5 flex gap-2 overflow-x-auto">{groups.map((g) => <button key={g} onClick={() => setGroup(g)} className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${g === group ? 'btn-dark' : 'glass'}`}>{g}</button>)}</div>
       <div className="mt-3 h-5"><Saved msg={msg} /></div>
       <div className="mt-2 space-y-5">{FIELDS.filter((f) => f.group === group).map((f) => (

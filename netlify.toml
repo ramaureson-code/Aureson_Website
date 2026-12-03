@@ -6,8 +6,23 @@
 [functions]
   node_bundler = "esbuild"
 
+# Local development (`npm run netlify`): Netlify starts Vite itself and serves site + functions on http://localhost:8888.
+# Do not also run `npm run dev` at the same time: both want port 5173.
+[dev]
+  framework = "#custom"
+  command = "npm run dev"
+  targetPort = 5173
+  port = 8888
+  autoLaunch = false
+
+# Scheduled job: expires unpaid online orders (after checking Razorpay), deletes unattached enquiry files,
+# purges old rate-limit rows and webhook logs. Runs on the published deploy only. See netlify/functions/housekeeping.ts.
+[functions."housekeeping"]
+  schedule = "*/15 * * * *"
+
 [build.environment]
-  NODE_VERSION = "20"
+  # Node 20 reached end of life in April 2026.
+  NODE_VERSION = "22"
 
 [[redirects]]
   from = "/sitemap.xml"

@@ -72,7 +72,7 @@ export default function ProductCard({ p }: { p: Product }) {
               </div>
               <div className="relative z-10 p-4 sm:p-5">
                 {p.categories?.name && <p className="text-xs font-medium text-brand-600">{p.categories.name}</p>}
-                <h3 className="mt-1 line-clamp-2 font-display text-[15px] font-semibold leading-snug sm:text-base">{p.name}</h3>
+                <h3 className="mt-1 line-clamp-2 font-display text-[16px] font-semibold leading-snug sm:text-base">{p.name}</h3>
                 <div className="mt-3 flex items-end justify-between gap-2">
                   <div>
                     <span className="font-display text-lg font-bold">{inr(price)}</span>

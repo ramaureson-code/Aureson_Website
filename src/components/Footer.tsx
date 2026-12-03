@@ -1,56 +1,57 @@
 import { Link } from 'react-router-dom';
-import { Instagram, Mail, MapPin, Phone } from 'lucide-react';
+import { ArrowUpRight, Instagram, Mail, Phone } from 'lucide-react';
 import { Brand } from './Header';
 import NewsletterForm from './NewsletterForm';
-import { useSite, useContent } from '../lib/content';
+import { useSite } from '../lib/content';
 
+const COLS: { title: string; links: [string, string][] }[] = [
+  { title: 'Explore', links: [['/shop', 'Shop the collection'], ['/custom-tshirts', 'Custom & bulk orders'], ['/about', 'Our story'], ['/reviews', 'Customer reviews'], ['/orders', 'Track your order']] },
+  { title: 'Here to help', links: [['/contact', 'Contact us'], ['/shipping-policy', 'Shipping & delivery'], ['/returns-policy', 'Returns & exchanges'], ['/faq', 'FAQs'], ['/account', 'Your account']] },
+];
+
+/** Footer laid out like the reference site: brand, two link columns, contact, and a quiet legal row. */
 export default function Footer() {
-  const site = useSite(); const blurb = useContent('footer_blurb');
+  const site = useSite();
   return (
-    <footer className="relative mt-24 overflow-hidden bg-lilac-100 text-ink">
-      <div className="container-x relative grid grid-cols-1 gap-10 py-16 md:grid-cols-4">
-        <div className="md:col-span-4 rounded-3xl border border-ink/10 bg-white/80 p-6 md:p-8"><div className="mx-auto max-w-xl"><NewsletterForm /></div></div>
-        <div className="md:col-span-1">
-          <Brand />
-          <p className="mt-4 max-w-xs text-sm leading-relaxed text-ink-500">{blurb}</p>
-        </div>
+    <footer className="mt-24 bg-cement-100 text-ink">
+      <div className="mx-auto grid w-full max-w-[90rem] gap-10 px-4 pb-12 pt-16 sm:px-8 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:px-14 lg:pt-20">
         <div>
-          <h3 className="font-display text-sm font-semibold uppercase tracking-widest text-ink">Shop</h3>
-          <ul className="mt-4 space-y-2 text-sm text-ink-500">
-            <li><Link className="hover:text-brand-600" to="/shop">All products</Link></li>
-            <li><Link className="hover:text-brand-600" to="/custom-tshirts">Custom T-shirts</Link></li>
-            <li><Link className="hover:text-brand-600" to="/bulk-enquiry">Bulk enquiry</Link></li>
-            <li><Link className="hover:text-brand-600" to="/orders">Track order</Link></li>
-          </ul>
+          <Brand className="h-14" />
+          <p className="mt-4 max-w-xs text-[15px] leading-relaxed text-ink-600">Apparel for your everyday.<br />Craftsmanship for your brand.</p>
+          <p className="mt-5 text-[15px] text-ink-600">{site.address}</p>
+          <div className="mt-8 max-w-xs"><NewsletterForm /></div>
         </div>
+        {COLS.map((c) => (
+          <nav key={c.title} aria-label={c.title}>
+            <h3 className="text-[15px] font-semibold text-ink">{c.title}</h3>
+            <ul className="mt-5 space-y-3 text-[15px] text-ink-600">
+              {c.links.map(([to, label]) => <li key={to}><Link className="transition-colors hover:text-brand-500" to={to}>{label}</Link></li>)}
+            </ul>
+          </nav>
+        ))}
         <div>
-          <h3 className="font-display text-sm font-semibold uppercase tracking-widest text-ink">Company</h3>
-          <ul className="mt-4 space-y-2 text-sm text-ink-500">
-            <li><Link className="hover:text-brand-600" to="/about">About us</Link></li>
-            <li><Link className="hover:text-brand-600" to="/reviews">Reviews</Link></li>
-            <li><Link className="hover:text-brand-600" to="/faq">FAQs</Link></li>
-            <li><Link className="hover:text-brand-600" to="/contact">Contact</Link></li>
-            <li><Link className="hover:text-brand-600" to="/shipping-policy">Shipping policy</Link></li>
-            <li><Link className="hover:text-brand-600" to="/returns-policy">Returns & refunds</Link></li>
-            <li><Link className="hover:text-brand-600" to="/privacy-policy">Privacy policy</Link></li>
-            <li><Link className="hover:text-brand-600" to="/terms">Terms & conditions</Link></li>
-            <li><Link className="hover:text-brand-600" to="/cookies">Cookies policy</Link></li>
-            <li><Link className="hover:text-brand-600" to="/staff-login">Staff login</Link></li>
+          <h3 className="text-[15px] font-semibold text-ink">Let&apos;s talk apparel</h3>
+          <ul className="mt-5 space-y-3 text-[15px] text-ink-600">
+            <li><a className="inline-flex items-center gap-2.5 hover:text-brand-500" href={`mailto:${site.email}`}><Mail size={15} strokeWidth={1.6} className="shrink-0" />{site.email}</a></li>
+            <li><a className="inline-flex items-center gap-2.5 hover:text-brand-500" href={`tel:+${site.whatsapp}`}><Phone size={15} strokeWidth={1.6} className="shrink-0" />{site.phone}</a></li>
+            <li><a className="inline-flex items-center gap-2 hover:text-brand-500" href={site.wa('Hi Aureson Apparels, I have an enquiry.')} target="_blank" rel="noreferrer">Chat on WhatsApp <ArrowUpRight size={14} /></a></li>
+            {site.indiamart && <li><a className="inline-flex items-center gap-2 hover:text-brand-500" href={site.indiamart} target="_blank" rel="noreferrer">Find us on IndiaMART <ArrowUpRight size={14} /></a></li>}
+            <li><a className="inline-grid h-8 w-8 place-items-center rounded border hairline hover:text-brand-500" href={`https://instagram.com/${site.instagram}`} target="_blank" rel="noreferrer" aria-label={`Instagram @${site.instagram}`}><Instagram size={15} strokeWidth={1.6} /></a></li>
           </ul>
-        </div>
-        <div>
-          <h3 className="font-display text-sm font-semibold uppercase tracking-widest text-ink">Get in touch</h3>
-          <ul className="mt-4 space-y-3 text-sm text-ink-500">
-            <li className="flex gap-2"><MapPin size={16} className="mt-0.5 shrink-0 text-brand-500" />{site.address}</li>
-            <li className="flex gap-2"><Phone size={16} className="mt-0.5 shrink-0 text-brand-500" /><a className="hover:text-brand-600" href={`tel:+${site.whatsapp}`}>{site.phone}</a></li>
-            <li className="flex gap-2"><Mail size={16} className="mt-0.5 shrink-0 text-brand-500" /><a className="min-w-0 break-all hover:text-brand-600" href={`mailto:${site.email}`}>{site.email}</a></li>
-            <li className="flex gap-2"><Instagram size={16} className="mt-0.5 shrink-0 text-brand-500" /><a className="hover:text-brand-600" href={`https://instagram.com/${site.instagram}`} target="_blank" rel="noreferrer">@{site.instagram}</a></li>
-          </ul>
-          <a href={site.wa('Hi Aureson Apparels, I have an enquiry.')} target="_blank" rel="noreferrer" className="btn btn-primary btn-sm mt-5">Chat on WhatsApp</a>
-          {site.indiamart && <a href={site.indiamart} target="_blank" rel="noreferrer" className="btn glass-dark btn-sm mt-3 text-ink">Find us on IndiaMART</a>}
         </div>
       </div>
-      <div className="relative border-t border-ink/10 py-5 text-center text-xs text-ink-500">© {new Date().getFullYear()} Aureson Apparels. All rights reserved. · Online payments only (UPI, cards, net banking).</div>
+      <div className="mx-auto w-full max-w-[90rem] px-4 sm:px-8 lg:px-14">
+        <div className="flex flex-col items-center gap-3 border-t hairline py-6 text-[13px] text-ink-500 md:flex-row md:justify-between">
+          <p>© {new Date().getFullYear()} Aureson Apparels.</p>
+          <p className="flex flex-wrap justify-center gap-x-5 gap-y-1">
+            <Link className="hover:text-ink" to="/privacy-policy">Privacy policy</Link>
+            <Link className="hover:text-ink" to="/terms">Terms &amp; conditions</Link>
+            <Link className="hover:text-ink" to="/cookies">Cookies</Link>
+            <Link className="hover:text-ink" to="/staff-login">Staff access</Link>
+          </p>
+          <p>Made with purpose. Tiruppur, India.</p>
+        </div>
+      </div>
     </footer>
   );
 }

@@ -29,7 +29,8 @@ Both are loaded from Google Fonts in `index.html`, with `display=swap`.
 
 Scale (Tailwind defaults, with one change):
 
-- `text-xs` is 13px with a 20px line height. The smallest text on the site is 13px.
+- Type is sized for easy reading. Nothing is below 12px (only chart axis labels use 12px); small caps labels are 13px; secondary text is 14 to 15px; body and form text are 16px.
+- Tailwind `text-xs` is 14px (line height 1.35rem) and `text-sm` is 15px (1.5rem), both raised from the defaults in `tailwind.config.js`. Do not add `text-[10px]` or `text-[11px]`.
 - Page titles: `text-4xl` on phones, `text-5xl` from `sm`. Hero: `clamp(2.4rem, 6.4vw, 5.6rem)`.
 - Section titles: `text-3xl` to `text-4xl`.
 - `.h-display` adds bold weight, tight tracking and balanced line wrapping.
@@ -101,6 +102,59 @@ Easing tokens: `--ease` `cubic-bezier(.22,1,.36,1)` for entrances, `--snap` `cub
 
 - Product cards use a fixed 4:5 frame (`aspect-[4/5]`), so the layout does not jump when a photo loads.
 - Product photos are shown with `object-cover`.
+
+## Studio theme (the default)
+
+Matches the client's live site, https://aureson.netlify.app. Tokens are under `:root[data-theme="studio"]` at the end of `src/index.css`.
+
+| Role | Value |
+| --- | --- |
+| Page ground | `#f7f7f3` (`pearl`) |
+| Text | `#252a29` (`ink`), muted `#4b544f` and `#656d68` |
+| Accent | brick red `#b33d40` (`brand-500`), hover `#9c3134` |
+| Surfaces | sage-greys `#e5e8e1`, `#f1f2ed`, hairlines `#dce1d7` |
+| Headings | Manrope 550 to 600, tight tracking (`-0.045em` to `-0.065em`) |
+| Text and UI | DM Sans, 16px body and inputs, 15px buttons (14px for small buttons) |
+| Buttons | 5px radius, 14px by 22px padding; primary red, dark ink, ghost with a 1px grey border, frosted over photos (`btn-frost`) |
+| Inputs | white, 1px border, 4px radius |
+| Cards | 8px radius, hairline border, no resting shadow |
+
+Reusable pieces added for it (in `src/index.css`): `kicker` (small red label), `display-xl/lg/md/sm/page` (headlines), `arrow-link`, `frost` (frosted card over a photo), `tag-box`, `micro-caps`, `photo-zoom`. The header, hero and footer are in `src/components/`. The studio look is calm on purpose: no brand intro, page curtain, custom cursor or scroll bar (`CALM` in `src/App.tsx`).
+
+## App UI layer (admin and signed-in pages)
+
+One shared set of building blocks for the admin dashboard and the account pages, so every screen has the same header, panels, tables, badges and filters. Styles are in `src/app-ui.css` (imported right after `index.css`); React pieces are in `src/components/app-ui.tsx`. The storefront keeps the studio look; this layer only adds to it.
+
+| Token | Value |
+| --- | --- |
+| `--canvas` | `#f2f3ee`, the admin page ground |
+| `--surface` / `--surface-muted` | white, and a light sage for table heads and hovers |
+| `--line` / `--line-strong` | `#e0e4db` hairlines, `#cbd0c7` for inputs and axes |
+| `--elev-1/2/3` | three soft shadows: cards, popovers, dialogs |
+| `--ring` | the keyboard focus ring |
+
+Components (`src/components/app-ui.tsx`):
+
+| Component | Use |
+| --- | --- |
+| `PageHeader` | Page title, one-line description and a right-hand action area. Every admin page starts with it |
+| `Panel`, `PanelHead` | The white card, with an optional titled header row |
+| `StatCard` | A dashboard figure with label, hint and icon; `primary` makes it the dark highlight card |
+| `Badge`, `StatusBadge` | Pill with a dot. `StatusBadge` maps an order or enquiry status to a tone (paid and delivered green, pending amber, processing and shipped blue, cancelled red, expired and refunded grey) |
+| `SearchField`, `Segmented` | Search box and the filter control, with counts |
+| `EmptyState`, `TableSkeleton` | What to show when a list is empty or still loading |
+| `Feedback` | The inline "Saved ✓" or error message (`Saved` in `AdminKit` re-exports it) |
+
+CSS classes for the rest: `.tbl` and `.tbl-wrap` (tables; scroll sideways only when they must), `.toolbar`, `.result-count`, `.list-link` (account menu rows), `.avatar`, `.skel` (loading shimmer), `.ui-enter` (page fade-in), and `.btn[aria-busy="true"]` (a button that shows a spinner while it works).
+
+Admin shell (`src/pages/admin/AdminLayout.tsx`): a 16rem sidebar with grouped links (Overview; Sales; Catalogue; Website; Customers; System), a top bar with breadcrumb, View store, avatar and Sign out, and a slide-in drawer under 1024px. The root element has `data-surface="admin"`, which restyles the older `.glass`, `.field`, `.btn`, `.chip` and plain `<table>` markup inside the admin without editing each page.
+
+Rules of thumb:
+
+- Tables show the key columns on a phone and fold the rest into a sub-line under the name (`hidden sm:table-cell` on the extra columns, a small `sm:hidden` line in the first cell). Rows open or edit from the name, not only from a far-right button.
+- A table fits a 390px screen with no sideways scroll, except the Content tab strip, which scrolls on purpose.
+- The studio `.field` rule has specificity 0,3,0, so an admin override of an input style needs the `:root [data-surface="admin"]` prefix to win.
+- Motion respects `prefers-reduced-motion`.
 
 ## Themes
 

@@ -1,50 +1,44 @@
-import type { Handler } from '@netlify/functions';
-import { adminClient, hmacHex, env, json, requireUser, rzpAuthHeader, safeEqualHex } from './_lib';
-import { notifyOrderPaid } from './_mail';
+import { adminClient, endpoint, HttpError, isUuid, json, mustBeUser, readJson } from './_lib';
+import { checkoutSignatureValid, confirmPayment, razorpay } from './_razorpay';
+
+const isRzpId = (x: unknown): x is string => typeof x === 'string' && x.length > 0 && x.length < 100;
 
 /**
- * Called by the browser after Razorpay Checkout succeeds. The browser callback is NOT trusted:
- * we verify the signature, then confirm the payment with Razorpay's API, then update the DB.
+ * Called by the browser after Razorpay Checkout succeeds. The browser callback is NOT trusted: the signature is checked,
+ * then the payment is fetched from Razorpay, then the database is updated.
+ * 202 { status: 'pending' } means "not settled yet": the webhook (or the housekeeping job) finishes the order.
  */
-export const handler: Handler = async (event) => {
-  if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
-  try {
-    const db = adminClient();
-    const user = await requireUser(db, event.headers);
-    if (!user) return json(401, { error: 'Not signed in.' });
-
-    const b = JSON.parse(event.body || '{}');
-    const { orderId, razorpay_order_id, razorpay_payment_id, razorpay_signature } = b as Record<string, string>;
-    if (![orderId, razorpay_order_id, razorpay_payment_id, razorpay_signature].every((x) => typeof x === 'string' && x.length < 100))
-      return json(400, { error: 'Invalid request.' });
-
-    // The order must belong to the caller and match the Razorpay order.
-    const { data: pay } = await db.from('payments')
-      .select('razorpay_order_id, amount_paise, status, orders!inner(user_id)')
-      .eq('order_id', orderId).eq('razorpay_order_id', razorpay_order_id).maybeSingle();
-    if (!pay || (pay as any).orders.user_id !== user.id) return json(404, { error: 'Order not found.' });
-    if (pay.status === 'paid') return json(200, { status: 'paid' });
-
-    const expected = hmacHex(env('RAZORPAY_KEY_SECRET'), `${razorpay_order_id}|${razorpay_payment_id}`);
-    if (!safeEqualHex(expected, razorpay_signature)) return json(400, { error: 'Payment signature mismatch.' });
-
-    // Double-check with Razorpay directly.
-    const res = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(razorpay_payment_id)}`, {
-      headers: { Authorization: rzpAuthHeader() },
-    });
-    const p = (await res.json()) as any;
-    if (!res.ok || p.order_id !== razorpay_order_id || Number(p.amount) !== Number(pay.amount_paise))
-      return json(400, { error: 'Payment could not be verified.' });
-    if (p.status !== 'captured') return json(202, { status: 'pending' }); // webhook will finalise when captured
-
-    const { data, error } = await db.rpc('mark_payment_paid', {
-      p_rzp_order_id: razorpay_order_id, p_rzp_payment_id: razorpay_payment_id, p_amount_paise: pay.amount_paise,
-    });
-    if (error) throw error;
-    if (data === 'paid') await notifyOrderPaid(db, razorpay_order_id); // emails only on the first confirmation
-    return json(200, { status: 'paid' });
-  } catch (e) {
-    console.error('verify-payment failed', e);
-    return json(500, { error: 'Verification failed. If money was deducted, your order will update shortly.' });
+export const handler = endpoint({ name: 'verify-payment', methods: ['POST'], failMessage: 'Verification failed. If money was deducted, your order will update shortly.' }, async (event) => {
+  const db = adminClient();
+  const user = await mustBeUser(db, event.headers, 'Not signed in.');
+  const { orderId, razorpay_order_id, razorpay_payment_id, razorpay_signature } = readJson(event);
+  if (!isUuid(orderId) || !isRzpId(razorpay_order_id) || !isRzpId(razorpay_payment_id) || !isRzpId(razorpay_signature)) {
+    throw new HttpError(400, 'Invalid request.');
   }
-};
+
+  // The order must belong to the caller and match the Razorpay order.
+  const { data: pay, error } = await db.from('payments')
+    .select('razorpay_order_id, amount_paise, status, orders!inner(user_id)')
+    .eq('order_id', orderId).eq('razorpay_order_id', razorpay_order_id).maybeSingle();
+  if (error) throw error;
+  if (!pay || (pay as any).orders.user_id !== user.id) throw new HttpError(404, 'Order not found.');
+  if (pay.status === 'paid') return json(200, { status: 'paid' });
+
+  if (!checkoutSignatureValid(razorpay_order_id, razorpay_payment_id, razorpay_signature)) {
+    throw new HttpError(400, 'Payment signature mismatch.');
+  }
+
+  // Double-check with Razorpay directly. If Razorpay cannot be reached, the signature is already valid, so the customer
+  // is sent to the "confirming" page (not told the payment failed, which could make them pay twice).
+  let p;
+  try { p = await razorpay<{ order_id?: string; amount?: number; status?: string; method?: string }>(`/payments/${encodeURIComponent(razorpay_payment_id)}`); }
+  catch (e) { console.warn('verify-payment: Razorpay unreachable, leaving it to the webhook', e); return json(202, { status: 'pending' }); }
+  if (p.status >= 500) return json(202, { status: 'pending' });
+  if (!p.ok || p.data.order_id !== razorpay_order_id || Number(p.data.amount) !== Number(pay.amount_paise)) {
+    throw new HttpError(400, 'Payment could not be verified.');
+  }
+  if (p.data.status !== 'captured') return json(202, { status: 'pending' });
+
+  await confirmPayment(db, razorpay_order_id, razorpay_payment_id, Number(pay.amount_paise), p.data.method);
+  return json(200, { status: 'paid' });
+});

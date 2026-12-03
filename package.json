@@ -5,23 +5,33 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:mock": "node scripts/dev/mock-supabase.mjs",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview",
-    "netlify": "netlify dev",
-    "test:logic": "tsx scripts/test-logic.ts"
+    "netlify": "npx netlify-cli dev",
+    "test:logic": "tsx scripts/test-logic.ts",
+    "test:db": "node --wasm-lazy-compilation --import tsx scripts/test-db.ts",
+    "test:db:legacy": "node --wasm-lazy-compilation --import tsx scripts/test-db.ts --legacy",
+    "test:functions": "tsx scripts/test-functions.ts",
+    "db:migrate": "node scripts/db/migrate.mjs",
+    "test": "npm run test:logic && npm run test:functions && npm run test:db && npm run test:db:legacy"
+  },
+  "engines": {
+    "node": ">=22"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.4",
     "framer-motion": "^11.11.17",
     "lenis": "^1.1.14",
-    "three": "^0.170.0",
     "lucide-react": "^0.460.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^6.28.0"
+    "react-router-dom": "^6.28.0",
+    "three": "^0.170.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "@netlify/functions": "^2.8.2",
     "@types/node": "^22.9.0",
     "@types/react": "^18.3.12",
@@ -29,6 +39,7 @@
     "@types/three": "^0.170.0",
     "@vitejs/plugin-react": "^4.3.3",
     "autoprefixer": "^10.4.20",
+    "pg": "^8.23.1",
     "postcss": "^8.4.47",
     "tailwindcss": "^3.4.14",
     "tsx": "^4.19.2",

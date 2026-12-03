@@ -1,14 +1,18 @@
 /**
- * Visual theme. 'pastel' is the approved Fresh Pastel look (the default). 'bento' is the Apple Keynote-style alternative.
- * Both use the same pages, copy and code; only the design tokens in src/index.css differ.
- *   - VITE_THEME=bento in the environment makes Bento the default for every visitor (set it in Netlify; no code change).
- *   - ?theme=pastel or ?theme=bento on any URL shows that look for that visit, for review.
+ * Visual theme. All looks use the same pages, copy and code; the design tokens and surfaces in src/index.css differ.
+ *   - 'studio' (default): matches the client's reference site aureson.netlify.app. Manrope + DM Sans, warm off-white,
+ *     brick red, flat surfaces, square-ish buttons.
+ *   - 'pastel': the Fresh Pastel look of the first version.
+ *   - 'bento': the Apple Keynote-style alternative.
+ * VITE_THEME=pastel|bento|studio picks the default for every visitor (set it in Netlify; no code change).
+ * ?theme=studio|pastel|bento on any URL shows that look for that visit, for review.
  */
-export type Theme = 'pastel' | 'bento';
-const THEMES: Theme[] = ['pastel', 'bento'];
+export type Theme = 'studio' | 'pastel' | 'bento';
+const THEMES: Theme[] = ['studio', 'pastel', 'bento'];
 
 export function defaultTheme(): Theme {
-  return (import.meta.env.VITE_THEME as string | undefined) === 'bento' ? 'bento' : 'pastel';
+  const v = import.meta.env.VITE_THEME as string | undefined;
+  return THEMES.includes(v as Theme) ? (v as Theme) : 'studio';
 }
 
 export function currentTheme(): Theme {

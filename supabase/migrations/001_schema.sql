@@ -1,4 +1,4 @@
--- Aureson Apparels — schema. Run in Supabase SQL Editor (in order: 001 → 005).
+-- Aureson Apparels — schema. Run in the Supabase SQL Editor, files in order (see README section 2).
 create extension if not exists pgcrypto;
 
 -- ---------- enums ----------

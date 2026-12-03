@@ -426,3 +426,90 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
 @keyframes founder-text { 0% { background-position: 120% 0; } 60%, 100% { background-position: -20% 0; } }
 .founder-shimmer { background-image: linear-gradient(100deg, currentColor 40%, rgba(255, 255, 255, 0.9) 50%, currentColor 60%); background-size: 250% 100%; background-repeat: no-repeat; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: founder-text 4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .founder-sheen { display: none; } .founder-shimmer { animation: none; background: none; -webkit-text-fill-color: currentColor; } }
+
+/* =====================================================================
+   STUDIO THEME (the default): matches the client's reference site aureson.netlify.app.
+   Active only under <html data-theme="studio">. Manrope (headings) + DM Sans (text), warm off-white #f7f7f3,
+   ink #252a29, brick red #b33d40, flat surfaces with hairline borders, 5px buttons. Set VITE_THEME=pastel to go
+   back to the first version's look.
+   ===================================================================== */
+:root[data-theme="studio"] {
+  --c-brand-50: 250 239 239; --c-brand-100: 244 223 223; --c-brand-200: 233 190 191; --c-brand-300: 217 146 148; --c-brand-400: 199 99 101;
+  --c-brand-500: 179 61 64; --c-brand-600: 156 49 52; --c-brand-700: 131 40 43; --c-brand-800: 106 32 35; --c-brand-900: 84 26 28;
+  --c-ink: 37 42 41; --c-ink-700: 40 46 43; --c-ink-600: 75 84 79; --c-ink-500: 101 109 104; --c-ink-400: 134 141 136;
+  --c-grey: 166 172 167;
+  --c-pearl: 247 247 243; --c-pearl-100: 241 242 237; --c-pearl-200: 229 232 225;
+  --c-cement-50: 252 252 249; --c-cement-100: 241 242 237; --c-cement-200: 232 234 229; --c-cement-300: 220 225 215; --c-cement-400: 199 205 202; --c-cement-500: 166 172 167;
+  --c-moon-50: 252 252 249; --c-moon-100: 241 242 237; --c-moon-200: 232 234 229; --c-moon-300: 220 225 215; --c-moon-400: 199 205 202; --c-moon-500: 166 172 167;
+  /* the pastel tints used across the pages become the reference's quiet sage-greys */
+  --c-mint-50: 241 242 237; --c-mint-100: 232 234 229; --c-mint-200: 220 225 215; --c-mint-300: 199 205 202;
+  --c-peach-50: 241 242 237; --c-peach-100: 232 234 229; --c-peach-200: 220 225 215; --c-peach-300: 199 205 202;
+  --c-lilac-50: 241 242 237; --c-lilac-100: 232 234 229; --c-lilac-200: 220 225 215; --c-lilac-300: 199 205 202;
+  --c-sky-50: 241 242 237; --c-sky-100: 232 234 229; --c-sky-200: 220 225 215;
+  --c-butter-50: 241 242 237; --c-butter-100: 232 234 229; --c-butter-200: 220 225 215;
+  --ff-display: Manrope, "DM Sans", system-ui, sans-serif;
+  --ff-sans: "DM Sans", system-ui, sans-serif;
+  --rad-2xl: .5rem; --rad-3xl: .5rem;
+  --sh-lift: 0 18px 40px -28px rgba(37,42,41,.35); --sh-gloss: none; --sh-red: none;
+  --red: #b33d40; --ink: #252a29;
+}
+:root[data-theme="studio"] body { background: #f7f7f3; font-size: 16px; }
+:root[data-theme="studio"] ::selection { background: rgba(179,61,64,.18); }
+:root[data-theme="studio"] :focus-visible { outline-color: #b33d40; }
+:root[data-theme="studio"] .uppercase { text-transform: uppercase; }
+:root[data-theme="studio"] :is(h1, h2, h3) { font-weight: 600; }
+:root[data-theme="studio"] .h-display { font-weight: 600; letter-spacing: -0.045em; line-height: 1.08; color: #252a29; }
+:root[data-theme="studio"] .eyebrow { gap: 0; font-size: 13px; font-weight: 650; letter-spacing: .17em; text-transform: uppercase; color: #b33d40; }
+:root[data-theme="studio"] .eyebrow::before { display: none; }
+:root[data-theme="studio"] .label { font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; color: #252a29; }
+:root[data-theme="studio"] .btn { border-radius: 5px; padding: 14px 22px; font-size: 15px; font-weight: 550; letter-spacing: 0; border: 1px solid transparent; }
+:root[data-theme="studio"] .btn::before, :root[data-theme="studio"] .btn::after { display: none; }
+:root[data-theme="studio"] .btn:active { transform: none; }
+:root[data-theme="studio"] .btn-sm { padding: 10px 15px; font-size: 14px; }
+:root[data-theme="studio"] .btn-primary { background: #b33d40; color: #fff; box-shadow: none; }
+:root[data-theme="studio"] .btn-primary:hover:not(:disabled) { background: #9c3134; transform: none; box-shadow: none; }
+:root[data-theme="studio"] .btn-dark { background: #252a29; color: #fff; box-shadow: none; }
+:root[data-theme="studio"] .btn-dark:hover:not(:disabled) { background: #3a403e; transform: none; }
+:root[data-theme="studio"] .btn-ghost { background: transparent; color: #252a29; border: 1px solid #a6aca7; box-shadow: none; }
+:root[data-theme="studio"] .btn-ghost:hover:not(:disabled) { background: rgba(37,42,41,.04); border-color: #252a29; transform: none; }
+:root[data-theme="studio"] .glass { background: #fbfbf9; border: 1px solid #dce1d7; border-radius: 8px; box-shadow: none; }
+:root[data-theme="studio"] .glass-dark { background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.5); }
+:root[data-theme="studio"] .gloss-card { background: #fbfbf9; border: 1px solid #dce1d7; border-radius: 8px; box-shadow: none; }
+:root[data-theme="studio"] .gloss-card:hover { transform: translateY(-3px); box-shadow: var(--sh-lift); }
+:root[data-theme="studio"] .field { background: #fff; border: 1px solid #cbd0c7; border-radius: 4px; box-shadow: none; padding: 12px 14px; font-size: 16px; }
+:root[data-theme="studio"] .field:hover { border-color: #a6aca7; }
+:root[data-theme="studio"] .field:focus { background: #fff; border-color: #252a29; box-shadow: 0 0 0 3px rgba(37,42,41,.08); transform: none; }
+:root[data-theme="studio"] .chip { border-radius: 4px; }
+:root[data-theme="studio"] .chip.bg-ink, :root[data-theme="studio"] .chip.bg-ink\/85 { background: #252a29; color: #fff; }
+:root[data-theme="studio"] .chip:hover, :root[data-theme="studio"] footer a:hover { transform: none; }
+:root[data-theme="studio"] .skeleton { background: #e5e8e1; border-radius: 6px; }
+:root[data-theme="studio"] .announce { background: #e5e8e3; color: #252a29; }
+:root[data-theme="studio"] .link-u::after { height: 1px; background: #b33d40; }
+
+/* ---- Layout pieces of the reference design (header, hero, page sections). Built from tokens, so every theme works. ---- */
+.kicker { display: inline-flex; align-items: center; gap: .6rem; font-size: 13px; font-weight: 650; letter-spacing: .17em; text-transform: uppercase; line-height: 1.4; color: rgb(var(--c-brand-500)); }
+.kicker-dot::before { content: ""; width: 5px; height: 5px; border-radius: 9999px; background: rgb(var(--c-brand-500)); }
+.kicker-ink { color: rgb(var(--c-ink)); }
+.display-xl { font-family: var(--ff-display); font-weight: 550; font-size: clamp(2.6rem, 5.5vw, 5rem); line-height: 1; letter-spacing: -0.065em; color: rgb(var(--c-ink-700)); text-wrap: balance; }
+.display-lg { font-family: var(--ff-display); font-weight: 550; font-size: clamp(2.4rem, 4.4vw, 3.9rem); line-height: 1.04; letter-spacing: -0.06em; color: rgb(var(--c-ink)); text-wrap: balance; }
+.display-page { font-family: var(--ff-display); font-weight: 550; font-size: clamp(2.4rem, 3.9vw, 3.5rem); line-height: 1.04; letter-spacing: -0.06em; color: rgb(var(--c-ink)); text-wrap: balance; }
+.display-md { font-family: var(--ff-display); font-weight: 600; font-size: clamp(1.9rem, 3.2vw, 2.875rem); line-height: 1.15; letter-spacing: -0.045em; color: rgb(var(--c-ink)); text-wrap: balance; }
+.display-sm { font-family: var(--ff-display); font-weight: 600; font-size: clamp(1.4rem, 2vw, 1.75rem); line-height: 1.2; letter-spacing: -0.04em; color: rgb(var(--c-ink)); }
+.muted-line { color: rgb(var(--c-ink-500)); }
+.lead { font-size: 16px; line-height: 1.75; color: rgb(var(--c-ink-600)); }
+.arrow-link { display: inline-flex; align-items: center; gap: .75rem; padding-bottom: .4rem; border-bottom: 1px solid currentColor; font-size: 15px; font-weight: 550; color: rgb(var(--c-ink)); transition: gap .3s var(--ease), color .3s; }
+.arrow-link:hover { gap: 1rem; color: rgb(var(--c-brand-500)); }
+.frost { background: rgba(247,249,243,.23); border: 1px solid rgba(255,255,255,.5); border-radius: 6px; -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); }
+.btn-frost { background: rgba(255,255,255,.22); border: 1px solid rgba(255,255,255,.56) !important; color: rgb(var(--c-ink-700)); }
+.btn-frost:hover:not(:disabled) { background: rgba(255,255,255,.4); }
+.micro-caps { font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
+.vertical-caption { writing-mode: vertical-rl; font-size: 12px; font-weight: 500; letter-spacing: .3em; text-transform: uppercase; }
+.tag-box { display: inline-flex; align-items: center; padding: .4rem .7rem; border: 1px solid #bfc7b9; border-radius: 3px; font-size: 13px; color: rgb(var(--c-ink-600)); }
+.hairline { border-color: #dce1d7; }
+.photo-zoom { overflow: hidden; }
+.photo-zoom img { transition: transform 1.2s var(--ease); }
+.group:hover .photo-zoom img, .photo-zoom:hover img { transform: scale(1.04); }
+@media (prefers-reduced-motion: reduce) { .photo-zoom img { transition: none; } .group:hover .photo-zoom img, .photo-zoom:hover img { transform: none; } }
+:root[data-theme="studio"] .container-x { max-width: 90rem; padding-inline: clamp(1rem, 6vw, 5.375rem); }
+:root[data-theme="studio"] .section { padding-block: clamp(3.5rem, 8vw, 6rem); }
+:root[data-theme="studio"] body::before { display: none; }

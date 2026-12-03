@@ -6,5 +6,7 @@ export const slugify = (s: string) =>
   s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 export const STATUS_LABEL: Record<string, string> = {
   pending_payment: 'Payment pending', paid: 'Paid', processing: 'Processing', shipped: 'Shipped',
-  delivered: 'Delivered', cancelled: 'Cancelled', refunded: 'Refunded',
+  delivered: 'Delivered', cancelled: 'Cancelled', refunded: 'Refunded', expired: 'Payment not completed',
 };
+/** Statuses where the money has been received (matches the stock and invoice triggers in migration 010). */
+export const PAID_STATUSES = ['paid', 'processing', 'shipped', 'delivered'];

@@ -10,7 +10,7 @@ export interface Product {
   spin_images?: string[]; model_url?: string | null;
   product_variants?: Variant[];
 }
-export type OrderStatus = 'pending_payment' | 'paid' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'refunded';
+export type OrderStatus = 'pending_payment' | 'paid' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'refunded' | 'expired';
 export interface OrderItem { id: string; product_name: string; size: string; color: string; unit_price: number; quantity: number; image_url: string | null }
 export interface Address { name: string; phone: string; line1: string; line2?: string; city: string; state: string; pincode: string }
 export interface Order {

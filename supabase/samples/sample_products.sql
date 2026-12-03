@@ -1,6 +1,5 @@
--- OPTIONAL demo data. Prices, GSM and stock are PLACEHOLDERS because your real
--- catalogue (names, prices, photos) is still to be supplied. Edit or delete them in
--- the Admin → Products page. Do not run this on a live store with real products.
+-- OPTIONAL demo data (was migration 005). NOT a migration: run it by hand in the SQL Editor only on a test project.
+-- Prices, GSM and stock are PLACEHOLDERS. Edit or delete them in Admin → Products. Never run this on the live store.
 with c as (select id, slug from public.categories)
 insert into public.products (slug, name, description, category_id, fabric, gsm, sleeve, price, mrp, is_featured)
 select * from (values

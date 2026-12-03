@@ -4,6 +4,7 @@ import { supabase } from '../../lib/supabase';
 import type { Category } from '../../lib/types';
 import { slugify } from '../../lib/format';
 import { MediaField } from './AdminKit';
+import { PageHeader } from '../../components/app-ui';
 
 const blank = { name: '', slug: '', body_part: 'upper', image_url: '', sort_order: '100' };
 export default function AdminCategories() {
@@ -17,8 +18,7 @@ export default function AdminCategories() {
   };
   const upd = async (id: string, patch: Partial<Category>) => { const { error } = await supabase.from('categories').update(patch).eq('id', id); if (error) setErr(error.message); load(); };
   return (
-    <div><h1 className="h-display text-3xl">Categories</h1>
-      <p className="text-sm text-ink-500">Each category belongs to Upper body (tops) or Lower body (shorts, tracks). These power the shop filters and the two home boxes.</p>
+    <div><PageHeader title="Categories" description="Each category belongs to Upper body (tops) or Lower body (shorts, tracks). These power the shop filters and the two home boxes." />
       <form onSubmit={add} className="glass mt-5 grid gap-4 rounded-2xl p-5 sm:grid-cols-2">
         <div><label className="label" htmlFor="admincategories-f1">Name *</label><input id="admincategories-f1" required className="field" value={d.name} onChange={(e) => setD({ ...d, name: e.target.value })} /></div>
         <div><label className="label" htmlFor="admincategories-f2">Body part</label><select id="admincategories-f2" className="field" value={d.body_part} onChange={(e) => setD({ ...d, body_part: e.target.value })}><option value="upper">Upper body</option><option value="lower">Lower body</option></select></div>

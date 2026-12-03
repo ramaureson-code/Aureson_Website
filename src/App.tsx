@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { Route, Routes, useLocation } from 'react-router-dom';
+import { Link, Route, Routes, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { ArrowRight } from 'lucide-react';
+import { currentTheme } from './lib/theme';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import WhatsAppButton from './components/WhatsAppButton';
@@ -11,7 +13,7 @@ import Analytics from './lib/analytics';
 import { useSeo, type SeoProps } from './lib/seo';
 import Cursor from './components/Cursor';
 import { RouteCurtain, ScrollProgress } from './components/PageChrome';
-import { startSmooth, stopSmooth, toTop } from './lib/smooth';
+import { scrollToId, startSmooth, stopSmooth, toTop } from './lib/smooth';
 import { useState } from 'react';
 
 import Home from './pages/Home';
@@ -52,23 +54,31 @@ function RouteSeo() {
 }
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
-  useEffect(() => { toTop(); }, [pathname]);
+  const { pathname, hash } = useLocation();
+  // an address like /#services scrolls to that section; any other page change goes to the top
+  useEffect(() => { if (hash) scrollToId(decodeURIComponent(hash.slice(1))); else toTop(); }, [pathname, hash]);
   return null;
 }
 
+/** Thin bar above the header: the announcement (Admin -> Settings) on the left, a custom-order link on the right. */
 function Announcement() {
-  const [text, setText] = useState<string | null>('Bulk orders from just 30 pcs · Delivery across India · Custom printing & embroidery');
+  const [text, setText] = useState<string | null>('From Tiruppur, with craft. Custom apparel enquiries from 30 pieces.');
   useEffect(() => {
     fetchSetting<{ text: string; enabled: boolean }>('announcement').then((v) => { if (v) setText(v.enabled ? v.text : null); }).catch(() => undefined);
   }, []);
   if (!text) return null;
   return (
-    <div className="announce relative overflow-hidden bg-ink py-2 text-center text-xs font-medium tracking-wide text-white/90">
-      <span className="sheen-loop relative block px-4">{text}</span>
+    <div className="announce bg-cement-200 text-ink">
+      <div className="mx-auto flex h-8 w-full max-w-[90rem] items-center justify-between gap-4 px-4 text-[13px] sm:px-8 lg:px-14">
+        <span className="truncate">{text}</span>
+        <Link to="/custom-tshirts" className="hidden shrink-0 items-center gap-2 hover:text-brand-500 sm:inline-flex">Let's create together <ArrowRight size={13} /></Link>
+      </div>
     </div>
   );
 }
+
+/** The studio look (the reference site) is calm: no brand intro, page curtain, custom cursor or scroll bar. */
+const CALM = currentTheme() === 'studio';
 
 export default function App() {
   const location = useLocation();
@@ -76,11 +86,11 @@ export default function App() {
   useEffect(() => { if (isAdmin) stopSmooth(); else startSmooth(); return () => stopSmooth(); }, [isAdmin]);
   return (
     <div className="flex min-h-dvh flex-col">
-      {!isAdmin && <Intro />}
-      {!isAdmin && <Cursor />}
+      {!isAdmin && !CALM && <Intro />}
+      {!isAdmin && !CALM && <Cursor />}
       <Analytics />
-      <ScrollProgress />
-      {!isAdmin && <RouteCurtain routeKey={location.pathname} />}
+      {!CALM && <ScrollProgress />}
+      {!isAdmin && !CALM && <RouteCurtain routeKey={location.pathname} />}
       <ScrollToTop />
       <RouteSeo />
       {!isAdmin && <Announcement />}
@@ -89,8 +99,8 @@ export default function App() {
       <main className="flex-1">
         {/* Route change: silver curtain wipe (RouteCurtain) + content rise. Opacity/transform only, so no layout shift. */}
           <motion.div key={isAdmin ? 'admin' : location.pathname}
-            initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}>
+            initial={{ opacity: 0, y: CALM ? 8 : 24 }} animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: CALM ? 0.45 : 0.7, delay: CALM ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] }}>
             <Suspense fallback={<Spinner />}>
               <Routes location={location}>
                 <Route path="/" element={<Home />} />

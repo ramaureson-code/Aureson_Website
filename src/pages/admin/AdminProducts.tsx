@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Plus, Trash2, X } from 'lucide-react';
+import { Package, Plus, Trash2, X } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import type { Category, Product, Variant } from '../../lib/types';
 import { inr, slugify } from '../../lib/format';
 import { uploadPublic } from '../../lib/upload';
+import { Badge, EmptyState, PageHeader, Panel, SearchField, Segmented, TableSkeleton } from '../../components/app-ui';
 
 type VarRow = Partial<Variant> & { size: string; color: string; stock: number; _key: string };
 interface Draft { id?: string; name: string; slug: string; description: string; category_id: string; fabric: string; gsm: string; sleeve: string; price: string; mrp: string; weight_grams: string; min_order_qty: string; made_to_order: boolean; is_active: boolean; is_featured: boolean; image_urls: string[]; spin_images: string[]; model_url: string; variants: VarRow[];
@@ -19,6 +20,7 @@ export default function AdminProducts() {
   const [cats, setCats] = useState<Category[]>([]);
   const [d, setD] = useState<Draft | null>(null);
   const [err, setErr] = useState(''); const [busy, setBusy] = useState(false); const [delErr, setDelErr] = useState('');
+  const [search, setSearch] = useState(''); const [show, setShow] = useState<'all' | 'active' | 'hidden'>('all');
 
   const load = () => supabase.from('products').select('*, categories(name,slug), product_variants(*)').order('created_at', { ascending: false }).then(({ data }) => setRows((data ?? []) as Product[]));
   useEffect(() => { load(); supabase.from('categories').select('*').order('sort_order').then(({ data }) => setCats((data ?? []) as Category[])); }, []);
@@ -79,17 +81,44 @@ export default function AdminProducts() {
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => (x ? { ...x, [k]: v } : x));
   const setVar = (i: number, patch: Partial<VarRow>) => setD((x) => x && ({ ...x, variants: x.variants.map((v, n) => (n === i ? { ...v, ...patch } : v)) }));
 
+  const stockOf = (p: Product) => (p.product_variants ?? []).reduce((n, v) => n + v.stock, 0);
+  const q = search.trim().toLowerCase();
+  const list = (rows ?? []).filter((p) => (show === 'all' || (show === 'active') === p.is_active)
+    && (!q || [p.name, p.slug, p.categories?.name].some((x) => x?.toLowerCase().includes(q))));
+  const nActive = (rows ?? []).filter((p) => p.is_active).length;
   return (
     <div>
-      <div className="flex items-center justify-between"><h1 className="h-display text-3xl">Products</h1><button className="btn btn-primary btn-sm" onClick={() => setD(blank())}><Plus size={16} /> Add product</button></div>
+      <PageHeader title="Products" description="Everything you sell. Open a product to edit its photos, sizes, stock and price." actions={<button className="btn btn-primary btn-sm" onClick={() => setD(blank())}><Plus size={16} /> Add product</button>} />
       {delErr && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{delErr}</p>}
-      <div className="mt-6 overflow-x-auto"><table className="w-full min-w-[640px] text-left text-sm"><thead className="text-xs uppercase tracking-wider text-ink-500"><tr><th className="p-3">Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th /></tr></thead>
-        <tbody>{!rows ? <tr><td colSpan={6}><div className="skeleton h-16" /></td></tr> : rows.map((p) => (
-          <tr key={p.id} className="border-t border-ink/5">
-            <td className="p-3"><div className="flex items-center gap-3">{p.image_urls[0] ? <img src={p.image_urls[0]} alt="" className="h-12 w-10 rounded-lg object-cover" /> : <div className="h-12 w-10 rounded-lg bg-pearl-200" />}<span className="font-semibold">{p.name}</span></div></td>
-            <td>{p.categories?.name ?? '—'}</td><td>{inr(p.price)}</td><td>{p.made_to_order ? 'Made to order' : (p.product_variants ?? []).reduce((s, v) => s + v.stock, 0)}</td>
-            <td><span className={`chip ${p.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-ink/10'}`}>{p.is_active ? 'Active' : 'Hidden'}</span></td>
-            <td className="space-x-2 whitespace-nowrap text-right"><button className="btn btn-ghost btn-sm" onClick={() => edit(p)}>Edit</button><button className="btn btn-dark btn-sm !px-3" onClick={() => del(p)} aria-label={`Delete ${p.name}`}><Trash2 size={14} /></button></td></tr>))}</tbody></table></div>
+      <Panel className="mt-6">
+        <div className="toolbar border-b p-4" style={{ borderColor: 'var(--line)' }}>
+          <SearchField value={search} onChange={setSearch} placeholder="Search products" />
+          <Segmented label="Filter by visibility" value={show} onChange={setShow} options={[{ value: 'all', label: 'All', count: rows?.length ?? 0 }, { value: 'active', label: 'Active', count: nActive }, { value: 'hidden', label: 'Hidden', count: (rows?.length ?? 0) - nActive }]} />
+          {rows && <span className="result-count sm:ml-auto">{list.length === rows.length ? `${rows.length} products` : `${list.length} of ${rows.length}`}</span>}
+        </div>
+        {!rows ? <TableSkeleton rows={6} /> : list.length === 0 ? (
+          <EmptyState icon={<Package size={20} />} title={rows.length === 0 ? 'No products yet' : 'No products match'} action={rows.length === 0 ? <button type="button" className="btn btn-primary btn-sm" onClick={() => setD(blank())}><Plus size={16} /> Add your first product</button> : <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setSearch(''); setShow('all'); }}>Clear filters</button>}>
+            {rows.length === 0 ? 'Add a product to start selling.' : 'Try a different search or filter.'}
+          </EmptyState>
+        ) : (
+          <div className="tbl-wrap"><table className="tbl">
+            <thead><tr><th>Product</th><th className="hidden md:table-cell">Category</th><th className="num hidden sm:table-cell">Price</th><th className="hidden sm:table-cell">Stock</th><th className="hidden sm:table-cell">Status</th><th><span className="sr-only">Actions</span></th></tr></thead>
+            <tbody>{list.map((p) => {
+              const stock = stockOf(p);
+              return (
+                <tr key={p.id}>
+                  <td><div className="flex items-center gap-3">{p.image_urls[0] ? <img src={p.image_urls[0]} alt="" className="h-12 w-10 shrink-0 rounded-md object-cover" /> : <div className="h-12 w-10 shrink-0 rounded-md bg-cement-200" aria-hidden />}<div className="min-w-0"><button type="button" className="block max-w-full text-left font-semibold hover:text-brand-600" onClick={() => edit(p)}>{p.name}</button><span className="block text-[13px] text-ink-500 sm:hidden">{[p.categories?.name, inr(p.price), p.made_to_order ? 'Made to order' : `${stock} in stock`, p.is_active ? null : 'Hidden'].filter(Boolean).join(' · ')}</span><span className="hidden text-[13px] text-ink-500 sm:block md:hidden">{p.categories?.name ?? '—'}</span></div></div></td>
+                  <td className="hidden text-ink-600 md:table-cell">{p.categories?.name ?? '—'}</td>
+                  <td className="num hidden font-semibold sm:table-cell">{inr(p.price)}</td>
+                  <td className="hidden sm:table-cell">{p.made_to_order ? <Badge tone="info" plain>Made to order</Badge> : stock === 0 ? <Badge tone="danger">Sold out</Badge> : stock <= 10 ? <Badge tone="warn">{stock} left</Badge> : <span className="tabular-nums text-ink-600">{stock}</span>}</td>
+                  <td className="hidden sm:table-cell"><Badge tone={p.is_active ? 'success' : 'neutral'}>{p.is_active ? 'Active' : 'Hidden'}</Badge></td>
+                  <td className="space-x-2 whitespace-nowrap text-right"><button className="btn btn-ghost btn-sm" onClick={() => edit(p)}>Edit</button><button className="btn btn-dark btn-sm !px-3" onClick={() => del(p)} aria-label={`Delete ${p.name}`}><Trash2 size={14} /></button></td>
+                </tr>
+              );
+            })}</tbody>
+          </table></div>
+        )}
+      </Panel>
 
       <AnimatePresence>
         {d && (

@@ -211,7 +211,7 @@ export default function ProductDetail() {
                   <div className="mt-5 overflow-x-auto">
                     <table className="w-full min-w-[17rem] border-collapse text-sm tabular-nums">
                       <thead>
-                        <tr className="border-b border-ink/15 text-[11px] uppercase tracking-[0.12em] text-ink-500">
+                        <tr className="border-b border-ink/15 text-[13px] uppercase tracking-[0.12em] text-ink-500">
                           <th scope="col" className="py-3 pr-3 text-left font-semibold">Size</th>
                           {sc.columns.map((c) => <th key={c} scope="col" className="px-3 py-3 text-right font-semibold">{c} <span className="normal-case tracking-normal">({unit})</span></th>)}
                         </tr>

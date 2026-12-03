@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../lib/auth';
 import type { Profile } from '../../lib/types';
+import { PageHeader } from '../../components/app-ui';
 
 export default function AdminStaff() {
   const { user } = useAuth();
@@ -15,8 +16,7 @@ export default function AdminStaff() {
   };
   const list = rows.filter((r) => !q || `${r.email} ${r.full_name}`.toLowerCase().includes(q.toLowerCase()));
   return (
-    <div><h1 className="h-display text-3xl">Staff & customers</h1>
-      <p className="text-sm text-ink-500">Admins can edit everything. Ask the person to sign up first, then promote them here.</p>
+    <div><PageHeader title="Staff & customers" description="Admins can edit everything. Ask the person to sign up first, then promote them here." />
       <div className="mt-4 flex items-center gap-3"><input className="field max-w-sm" placeholder="Search by email or name" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search" /><span role="status" className="text-sm text-brand-600">{msg}</span></div>
       <div className="mt-5 space-y-2">{list.map((p) => (
         <div key={p.id} className="glass flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3">

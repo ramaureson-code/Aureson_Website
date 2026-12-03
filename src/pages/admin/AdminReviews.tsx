@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import type { Review } from '../../lib/types';
 import { uploadPublic } from '../../lib/upload';
+import { PageHeader } from '../../components/app-ui';
 
 const upload = (_b: string, f: File) => uploadPublic('review-media', f);
 
@@ -22,7 +23,7 @@ export default function AdminReviews() {
     } catch (ex) { setErr((ex as Error).message || 'Failed'); } finally { setBusy(false); }
   };
   return (
-    <div><h1 className="h-display text-3xl">Reviews</h1><p className="text-sm text-ink-500">Only add reviews, photos and videos you have permission to publish.</p>
+    <div><PageHeader title="Reviews" description="Only add reviews, photos and videos you have permission to publish." />
       <form onSubmit={add} className="glass mt-5 grid gap-3 rounded-2xl p-5 sm:grid-cols-2">
         <div><label className="label" htmlFor="adminreviews-f1">Customer name *</label><input id="adminreviews-f1" name="name" required className="field" /></div>
         <div><label className="label" htmlFor="adminreviews-f2">Rating</label><select id="adminreviews-f2" name="rating" className="field" defaultValue="5">{[5, 4, 3, 2, 1].map((n) => <option key={n}>{n}</option>)}</select></div>

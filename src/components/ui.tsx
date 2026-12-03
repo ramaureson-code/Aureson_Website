@@ -3,7 +3,6 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useAuth } from '../lib/auth';
 import { isSupabaseConfigured } from '../lib/supabase';
-import { SplitWords } from './motion';
 
 export function Spinner() {
   return (
@@ -36,14 +35,15 @@ export function Tick({ value }: { value: number }) {
   );
 }
 
+/** Page header, as on the reference site: small red label, large tight headline, one muted sentence. */
 export function PageHero({ eyebrow, title, children }: { eyebrow?: string; title: string; children?: ReactNode }) {
   return (
-    <section className="relative overflow-hidden pb-8 pt-10 sm:pt-16">
+    <section className="relative pb-8 pt-12 sm:pb-10 sm:pt-[4.5rem]">
       <div className="container-x">
-        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}>
-          {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-          <h1 className="h-display mt-2 text-4xl sm:text-5xl"><SplitWords text={title} /></h1>
-          {children && <p className="mt-4 max-w-2xl text-ink-500">{children}</p>}
+        <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}>
+          {eyebrow && <p className="kicker">{eyebrow}</p>}
+          <h1 className="display-page mt-5">{title}</h1>
+          {children && <p className="lead mt-6 max-w-2xl">{children}</p>}
         </motion.div>
       </div>
     </section>
@@ -69,12 +69,16 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 export function RequireAdmin({ children }: { children: ReactNode }) {
-  const { user, profile, loading, isAdmin } = useAuth();
-  if (loading || (user && !profile)) return <Spinner />;
+  const { user, profile, loading, isAdmin, profileMissing } = useAuth();
+  if (loading || (user && !profile && !profileMissing)) return <Spinner />;
   if (!user) return <Navigate to="/staff-login" replace />;
+  if (!profile) return (
+    <div className="container-x py-24 text-center"><h1 className="h-display text-3xl">Account not set up</h1>
+      <p className="mt-3 text-ink-500">You are signed in as <strong className="text-ink">{user.email}</strong>, but this account has no profile record, so admin access cannot be checked. The site owner needs to repair it (see &ldquo;Can&rsquo;t sign in?&rdquo; in the README).</p><Link to="/" className="btn btn-primary mt-6">Back to home</Link></div>
+  );
   if (!isAdmin) return (
     <div className="container-x py-24 text-center"><h1 className="h-display text-3xl">Access denied</h1>
-      <p className="mt-3 text-ink-500">This area is for authorised staff only.</p><Link to="/" className="btn btn-primary mt-6">Back to home</Link></div>
+      <p className="mt-3 text-ink-500">This area is for authorised staff only. You are signed in as <strong className="text-ink">{user.email}</strong> (role: {profile.role}).</p><Link to="/" className="btn btn-primary mt-6">Back to home</Link></div>
   );
   return <>{children}</>;
 }

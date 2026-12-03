@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { SlidersHorizontal, X } from 'lucide-react';
+import { ArrowUpRight, SlidersHorizontal, X } from 'lucide-react';
 import { PageHero, ProductSkeletons } from '../components/ui';
 import ProductCard from '../components/ProductCard';
 import { ProductRail } from '../components/Carousels';
@@ -15,6 +15,18 @@ import { useSeo } from '../lib/seo';
 import { useContent } from '../lib/content';
 
 const toggle = (arr: string[], v: string) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
+
+/** Shown under the products: a quiet pointer to custom orders, as on the reference site. */
+function CustomBand() {
+  return (
+    <div className="container-x pb-4 pt-16">
+      <div className="flex flex-col gap-4 rounded-lg bg-cement-200 px-7 py-8 sm:flex-row sm:items-center sm:justify-between">
+        <p className="font-display text-[1.4rem] font-normal tracking-tight text-ink-700">Something made just for you?</p>
+        <Link to="/custom-tshirts" className="arrow-link self-start sm:self-auto">Explore custom apparel <ArrowUpRight size={15} /></Link>
+      </div>
+    </div>
+  );
+}
 
 function Group({ title, children, open = true }: { title: string; children: React.ReactNode; open?: boolean }) {
   return <details open={open} className="group border-b border-ink/10 py-4"><summary className="flex cursor-pointer list-none items-center justify-between font-display text-sm font-semibold">{title}<span className="text-brand-500 transition-transform group-open:rotate-45">+</span></summary><div className="mt-3">{children}</div></details>;
@@ -93,9 +105,25 @@ export default function Shop() {
   ];
   const panel = all ? <FilterPanel f={f} set={set} all={all} cats={cats} /> : null;
 
+  // No products in the catalogue yet: say so kindly, instead of an empty filter sidebar and "no products match".
+  if (all && all.length === 0 && !err) {
+    return (
+      <>
+        <PageHero eyebrow="The Aureson collection" title={title}>{sub}</PageHero>
+        <div className="container-x"><div className="border-t hairline py-20 text-center sm:py-28">
+          <p className="kicker">Aureson Apparels</p>
+          <h2 className="display-md mt-5">The next chapter is taking shape.</h2>
+          <p className="lead mx-auto mt-5 max-w-md">Our online collection is being prepared. Tell us what you need and we will send a personal quotation.</p>
+          <Link to="/bulk-enquiry" className="btn btn-dark mt-9 gap-8">Request a product quote <ArrowUpRight size={16} /></Link>
+        </div></div>
+        <CustomBand />
+      </>
+    );
+  }
+
   return (
     <>
-      <PageHero eyebrow="Shop" title={title}>{sub}</PageHero>
+      <PageHero eyebrow="The Aureson collection" title={title}>{sub}</PageHero>
       <div className="container-x pb-10">
         {n === 0 && fresh.length > 0 && <div className="mb-10"><ProductRail products={fresh} eyebrow="Just in" title="New Arrivals" action={<button className="btn btn-ghost btn-sm" onClick={() => set({ newOnly: true })}>See all</button>} /></div>}
 
@@ -134,6 +162,7 @@ export default function Shop() {
         </div>
       </div>
 
+      <CustomBand />
       <AnimatePresence>
         {drawer && (<>
           <motion.div className="fixed inset-0 z-[60] bg-ink/50 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setDrawer(false)} />

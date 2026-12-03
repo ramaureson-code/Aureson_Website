@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useContent } from '../lib/content';
 
+/** Newsletter sign-up (double opt-in through the `subscribe` function), sized for the footer. */
 export default function NewsletterForm() {
   const title = useContent('newsletter_title'); const sub = useContent('newsletter_sub');
   const [email, setEmail] = useState(''); const [busy, setBusy] = useState(false); const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
@@ -14,14 +15,14 @@ export default function NewsletterForm() {
   };
   return (
     <div>
-      <h3 className="font-display text-sm font-semibold uppercase tracking-widest text-ink">{title}</h3>
-      <p className="mt-3 text-sm text-ink-500">{sub}</p>
-      <form onSubmit={submit} className="mt-4 flex gap-2">
+      <h3 className="text-[15px] font-semibold text-ink">{title}</h3>
+      <p className="mt-1 text-[14px] text-ink-500">{sub}</p>
+      <form onSubmit={submit} className="mt-3 flex gap-2">
         <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
-        <input type="email" required maxLength={160} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@email.com" aria-label="Email address" className="min-w-0 flex-1 rounded-full border border-ink/15 bg-white px-4 py-2.5 text-sm text-ink outline-none placeholder:text-ink-400 focus:border-brand-400" />
-        <button disabled={busy} className="btn btn-primary btn-sm">{busy ? '…' : 'Join'}</button>
+        <input type="email" required maxLength={160} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@email.com" aria-label="Email address" className="field !py-2.5 !text-[15px]" />
+        <button disabled={busy} className="btn btn-dark btn-sm shrink-0">{busy ? '…' : 'Join'}</button>
       </form>
-      <p role="status" className={`mt-2 min-h-[1.25rem] text-xs ${msg?.ok ? 'text-emerald-300' : 'text-red-300'}`}>{msg?.t}</p>
+      <p role="status" className={`mt-2 min-h-[1.25rem] text-xs ${msg?.ok ? 'text-emerald-700' : 'text-brand-700'}`}>{msg?.t}</p>
     </div>
   );
 }

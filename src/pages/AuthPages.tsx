@@ -22,7 +22,7 @@ function recordAttempt(failed: boolean) {
 }
 
 export default function AuthPages({ mode }: { mode: Mode }) {
-  const { signIn, signUp, sendReset, updatePassword, user, isAdmin, profile } = useAuth();
+  const { signIn, signUp, sendReset, updatePassword, user, isAdmin, profile, profileMissing } = useAuth();
   const nav = useNavigate(); const loc = useLocation();
   const from = (loc.state as { from?: string } | null)?.from || '/account';
   const [f, setF] = useState({ email: '', password: '', name: '', phone: '', confirm: '' });
@@ -38,9 +38,12 @@ export default function AuthPages({ mode }: { mode: Mode }) {
     if ((mode === 'login') && user) nav(from, { replace: true });
     if (mode === 'staff' && user && profile) {
       if (isAdmin) nav('/admin', { replace: true });
-      else { setErr('This account does not have staff access.'); void supabase.auth.signOut(); }
+      else { setErr(`${user.email} is a customer account (role: ${profile.role}), not staff. Ask the site owner to make it an admin.`); void supabase.auth.signOut(); }
     }
-  }, [mode, user, isAdmin, profile, from, nav]);
+    if (mode === 'staff' && user && !profile && profileMissing) {
+      setErr(`Signed in as ${user.email}, but this account has no profile record, so staff access cannot be checked. The site owner needs to repair it (see "Can't sign in?" in the README).`);
+    }
+  }, [mode, user, isAdmin, profile, profileMissing, from, nav]);
 
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
   const submit = async (e: React.FormEvent) => {
@@ -82,7 +85,7 @@ export default function AuthPages({ mode }: { mode: Mode }) {
           {mode === 'reset' && <div><label className="label" htmlFor="a-c">Confirm password</label><input id="a-c" type="password" required className="field" value={f.confirm} onChange={set('confirm')} autoComplete="new-password" /></div>}
           {err && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{err}</p>}
           {ok && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700">{ok}</p>}
-          <button disabled={busy || (mode === 'reset' && !user)} className="btn btn-primary w-full">{busy ? 'Please wait…' : mode === 'register' ? 'Create account' : mode === 'forgot' ? 'Send reset link' : mode === 'reset' ? 'Update password' : 'Sign in'}</button>
+          <button disabled={busy || (mode === 'reset' && !user)} aria-busy={busy || undefined} className="btn btn-primary w-full">{busy ? 'Please wait…' : mode === 'register' ? 'Create account' : mode === 'forgot' ? 'Send reset link' : mode === 'reset' ? 'Update password' : 'Sign in'}</button>
         </form>
         <div className="mt-5 space-y-1 text-center text-sm text-ink-500">
           {mode === 'login' && (<><p><Link to="/forgot-password" className="font-semibold text-brand-600">Forgot password?</Link></p><p>New here? <Link to="/register" className="font-semibold text-brand-600">Create an account</Link></p></>)}

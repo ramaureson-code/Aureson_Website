@@ -9,8 +9,8 @@ export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
-      // smallest text step is 13px (was 12px): labels and chips stay readable
-      fontSize: { xs: ['0.8125rem', { lineHeight: '1.25rem' }] },
+      // smallest text step is 14px (was 13px, 12px before that): labels and chips stay readable
+      fontSize: { xs: ['0.875rem', { lineHeight: '1.35rem' }], sm: ['0.9375rem', { lineHeight: '1.5rem' }] },
       colors: {
         brand: scale('brand', [50, 100, 200, 300, 400, 500, 600, 700, 800, 900]), // signal red (actions and accents)
         ink: { DEFAULT: c('ink'), ...scale('ink', [700, 600, 500, 400]) }, // text tones

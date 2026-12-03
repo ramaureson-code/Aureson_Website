@@ -24,4 +24,4 @@ export function MediaField({ label, value, onChange, accept = 'image/*', hint }:
     </div>
   );
 }
-export const Saved = ({ msg }: { msg: string }) => <span role="status" className="text-sm font-medium text-brand-600">{msg}</span>;
+export { Feedback as Saved } from '../../components/app-ui'; // save / error message with an icon

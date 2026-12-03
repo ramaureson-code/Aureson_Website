@@ -3,6 +3,7 @@ import { Trash2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import type { Banner } from '../../lib/types';
 import { MediaField } from './AdminKit';
+import { PageHeader } from '../../components/app-ui';
 
 export default function AdminBanners() {
   const [rows, setRows] = useState<Banner[]>([]); const [d, setD] = useState({ desktop_url: '', mobile_url: '', alt: '', sort_order: '0' }); const [err, setErr] = useState('');
@@ -16,8 +17,7 @@ export default function AdminBanners() {
   };
   const upd = async (id: string, patch: Partial<Banner>) => { await supabase.from('banners').update(patch).eq('id', id); load(); };
   return (
-    <div><h1 className="h-display text-3xl">Banners</h1>
-      <p className="text-sm text-ink-500">Image only, no text. Every banner links to the Shop page. If you upload both, phones show the 9:16 image and computers the 21:9 image.</p>
+    <div><PageHeader title="Banners" description="Image only, no text. Every banner links to the Shop page. If you upload both, phones show the 9:16 image and computers the 21:9 image." />
       <form onSubmit={add} className="glass mt-5 grid gap-4 rounded-2xl p-5 md:grid-cols-2">
         <MediaField label="Desktop image (21:9)" value={d.desktop_url} onChange={(v) => setD({ ...d, desktop_url: v })} hint="Recommended 2520 × 1080 px" />
         <MediaField label="Mobile image (9:16)" value={d.mobile_url} onChange={(v) => setD({ ...d, mobile_url: v })} hint="Recommended 1080 × 1920 px" />

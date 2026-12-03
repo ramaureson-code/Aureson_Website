@@ -18,6 +18,7 @@ export function BannerCarousel() {
   useEffect(() => { if (n < 2 || paused || reduce) return; const t = setInterval(() => setI((x) => (x + 1) % n), 5500); return () => clearInterval(t); }, [n, paused, reduce]);
   const go = (d: number) => setI((x) => (x + d + n) % n);
   const b = banners?.[i % Math.max(n, 1)];
+  if (banners !== null && n === 0) return null; // nothing uploaded in Admin -> Banners: no empty frame
   return (
     <section className="container-x" aria-label="Featured banners">
       <div className="relative" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
@@ -64,6 +65,7 @@ export function VideoCarousel() {
   useEffect(() => { vids.current.forEach((v, k) => { if (!v) return; if (k === active && !reduce) { v.muted = muted; v.play().catch(() => undefined); } else v.pause(); }); }, [active, muted, n, reduce]);
   const go = (k: number) => { const el = track.current; const c = el?.children[k] as HTMLElement | undefined; if (el && c) el.scrollTo({ left: c.offsetLeft - (el.clientWidth - c.clientWidth) / 2, behavior: 'smooth' }); };
   useEffect(() => { if (n < 2 || hover || reduce) return; const t = setTimeout(() => go((active + 1) % n), 7000); return () => clearTimeout(t); }, [active, n, hover, reduce]);
+  if (videos !== null && n === 0) return null; // nothing uploaded in Admin -> Videos: hide the section, heading included
 
   return (
     <section className="section">

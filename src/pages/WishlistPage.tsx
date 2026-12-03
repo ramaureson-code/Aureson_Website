@@ -20,7 +20,7 @@ export default function WishlistPage() {
           <div className="stagger-in grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">{list.map((p) => <ProductCard key={p.id} p={p} />)}</div>
         )}
       </div>
-      <RecentlyViewed className="pb-8" />
+      <RecentlyViewed className="container-x pb-8" />
     </>
   );
 }

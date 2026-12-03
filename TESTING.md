@@ -1,7 +1,9 @@
-# Manual testing checklist (none of this has been run yet)
+# Manual testing checklist
+
+The automated suites (`npm test`) already pass on a developer machine. They run the SQL on Postgres with a Supabase stand-in and check the functions without network. Everything below must still be checked on the **real** Supabase project, Netlify site, Razorpay test account and Resend domain.
 
 ## Build
-- [ ] `npm install`, `npm run typecheck`, `npm run build` all succeed
+- [ ] `npm install`, `npm run typecheck`, `npm test`, `npm run build` all succeed
 
 ## Authentication & authorization
 - [ ] Register → confirmation email → sign in → sign out
@@ -22,7 +24,7 @@
 ## Storefront
 - [ ] Shop filters, search and sort. Product page colour/size selection, out-of-stock sizes disabled, size chart modal
 - [ ] Cart quantity changes persist after a refresh
-- [ ] Custom and bulk forms: submit with a PNG and a PDF; admin can open the files; a >10 MB file is rejected
+- [ ] Custom and bulk forms: submit with a PNG and a PDF; admin can open the files; a >10 MB file and an SVG are rejected
 - [ ] Reviews carousel (3 cards on desktop, swipe on mobile, video plays on click)
 - [ ] Mobile (360px), tablet (768px), desktop (1280px+): no horizontal scroll, menus work
 
@@ -68,7 +70,7 @@
 
 ## Growth update checklist
 - **Stock reservation:** with 1 piece left, start checkout in two browsers: the second should be refused until the first pays or 30 minutes pass. Pay in test mode: stock drops by one. Cancel the order in Admin: stock returns.
-- **Manual order:** create one as Paid (stock down, invoice number appears, invoice page opens), one as Awaiting payment (no invoice, stock unchanged), one with more than the stock (refused).
+- **Manual order:** create one as Paid (stock down, invoice number appears, invoice page opens), one as Awaiting payment (no invoice, stock unchanged), one with more than the stock (refused). Set the Awaiting payment one to Paid in Admin → Orders: stock goes down and an invoice number appears.
 - **Invoice:** open from Orders and Admin; check the GST split (same state = CGST+SGST, other state = IGST), amount in words, Print preview hides the site header and footer.
 - **Search:** header magnifier or press `/`; suggestions, arrow keys, Enter goes to Shop with `?q=`. Sort "Most popular" after a few paid orders.
 - **Wishlist:** heart on cards and product page; works signed-out; sign in and check it merges; /wishlist page.
@@ -80,6 +82,38 @@
 - **Dashboard:** charts match the orders you created.
 
 - **3D / 360° viewer:** after `npm install` (adds `three`), upload 12+ turntable photos and a small .glb to a product in Admin. Check the 360° and 3D tabs on desktop and a phone (drag, swipe, page still scrolls vertically), then try a broken model URL and confirm it falls back to photos.
+
+## Backend hardening (migrations 009 and 010)
+
+To make an order look old without waiting, backdate it in the SQL Editor: `update public.orders set created_at = now() - interval '3 hours' where order_number = 'AUR-…';`. Then run the job: on Netlify, wait for the next quarter hour (Functions → housekeeping → logs); locally, run `npx netlify-cli functions:invoke housekeeping`.
+
+- [ ] Netlify → Functions lists 15 functions and marks `housekeeping` as scheduled; its log shows a JSON report every 15 minutes
+- [ ] **Expiry:** start a checkout, close the payment window, backdate the order, run the job → the order shows "Payment not completed" for the customer and in Admin, and the held pieces can be bought again
+- [ ] **Missed webhook:** disable the webhook in Razorpay, pay an order in test mode and close the tab before the success page. Backdate the order and run the job → the order is Paid and both emails arrive. Re-enable the webhook afterwards
+- [ ] **Coupon with max uses 1:** apply it in browser A and open the payment window without paying. In browser B, applying it says "being used in another checkout". Pay in A; B now gets "This coupon has been fully used."
+- [ ] **Admin rights:** as admin, run `supabase.from('orders').update({ total: 1 }).eq('id', '<id>')` in the console → permission denied. Status, courier, tracking and note still save from Admin → Orders
+- [ ] **Manual order short of stock:** create an Awaiting payment order for more pieces than are in stock, then set it to Paid → "Not enough stock … available", and nothing changes
+- [ ] **Enquiry files:** a PDF attaches and opens from Admin → Enquiries. As an anonymous visitor, `supabase.storage.from('enquiry-uploads').upload('incoming/x.pdf', new Blob(['x']))` is refused. A file uploaded but never sent with an enquiry disappears from Storage a day later
+- [ ] **Rate limits:** the 6th enquiry from one phone number in an hour is refused (also when the number is typed with spaces). The 11th newsletter sign-up from one connection in an hour is refused
+- [ ] **Newsletter:** sending the same subject twice within 10 minutes is refused the second time; Past emails shows the sent count; the Unsubscribe button Gmail shows at the top of a campaign works (one-click)
+- [ ] **Sales alerts:** with `MAIL_TO_SALES` set, an "[Action needed]" email arrives if a payment is captured for a cancelled order (rare; the database tests cover the logic)
+
+## Payments (migration 011)
+
+- [ ] Decline a test payment: Checkout shows the failure message, the order stays unpaid, and paying again with another method works
+- [ ] Close the Razorpay window without paying: the cart is kept and you can pay again
+- [ ] After a successful test payment, Supabase → Table editor → payments shows the method (upi, card…) and paid_at for it
+
+## Look of the site (matches aureson.netlify.app)
+
+- [ ] Open the live reference and your site side by side at 1440 px: home (hero panel and photo, feature strip, "The Aureson edit", custom apparel panel, three steps, story band), Shop, Customized T-shirts, About, Contact. Layout, fonts and colours should read the same
+- [ ] Top menu: "What we do" sits between Shop and Customized T-shirts. On Home it scrolls to the section and is the only link highlighted while the section is on screen; from About it opens Home at the section; on a phone it is in the menu drawer and closes the drawer. All six links stay on one line at 1024 px
+- [ ] Home → "What we do": six services with icons between the custom-apparel panel and "Made personal. Made simple."; edit them in Admin → Site content → Home ("What we do …" fields); "Request a bulk quote" opens the bulk enquiry
+- [ ] At 390 px the home hero shows the photo behind the headline with the frosted caption card; the header shows the logo, search, account, cart and menu; no page scrolls sideways
+- [ ] Shop with no products shows "The next chapter is taking shape." and a quote button; add a product and the filters and product grid appear
+- [ ] Admin → Site content → Home / About / Custom T-shirts: change a headline or photo, save, and see it on the page. Two-line headlines use one line per line in the box
+- [ ] Admin → Site content → Home → steps: edit a step and save; the home page "Made personal. Made simple." shows the new text
+- [ ] `VITE_THEME` in Netlify is unset or `studio` (a value of `pastel` or `bento` there overrides the new look)
 
 ## Theme switch (Fresh Pastel and Bento)
 
@@ -107,3 +141,25 @@
 - [ ] HTTPS: the site and every asset load over https; the response carries Strict-Transport-Security.
 - [ ] Errors: a forced crash shows "Something went wrong" with a refresh button, not a stack trace.
 
+## Admin and account screens (app-ui layer)
+
+Sign in as an admin (or run `MOCK_ROLE=admin npm run dev:mock` for sample data) and check at 1440 px and 390 px.
+
+- [ ] Text is easy to read everywhere: body and form text are 16 px, nothing looks tiny, and no label is cut off
+- [ ] Admin sidebar: the current page is highlighted, groups are labelled, and under 1024 px the menu button opens a drawer that closes when you pick a page or press Escape
+- [ ] Dashboard: six stat cards, the date range switch (7, 30, 90 days) changes the figures and chart, hovering a bar shows its day and amount, and the stat cards for To fulfil, Enquiries and Subscribers open their pages
+- [ ] Orders: search by order number, name, email or phone; filter by status (counts shown); open a row to see the address, items, status, courier and tracking; "Clear filters" appears when nothing matches
+- [ ] Enquiries and Products: the same search and filter bar, a loading skeleton, and an empty state with a button
+- [ ] Coupons: each code shows Active, Disabled, Expired or Used up; the Type dropdown shows its full text
+- [ ] 390 px: no admin page scrolls sideways (except the tab strip in Site content). Orders show order number, customer name, total and status; Products show the name with category, price and stock under it, and the Edit and delete buttons stay on screen
+- [ ] Buttons that save or pay show a spinner and cannot be pressed twice (Account "Save changes", Checkout "Pay", Sign in)
+- [ ] Account page: avatar and email card, Orders & tracking, Change password and Sign out rows. Orders page: a status badge per order and the courier line when a tracking number exists
+- [ ] Order success page shows a spinner (not a tick) until the payment is confirmed
+
+
+## Staff sign-in messages
+
+- [ ] `/staff-login` with a wrong password says "Email or password is incorrect."; with an unconfirmed email it says "Confirm your email first."; five wrong tries lock the form for a minute
+- [ ] A customer account on `/staff-login` is told its role ("…is a customer account (role: customer), not staff") and is signed out; opening `/admin` while signed in as a customer shows "Access denied" with the email and role
+- [ ] An account with no `profiles` row shows "…has no profile record" on `/staff-login` and "Account not set up" on `/admin`, never an endless spinner. The SQL in the README "Can't sign in?" section repairs it
+- [ ] An admin account goes straight to `/admin` (Dashboard)

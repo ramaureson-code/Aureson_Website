@@ -9,6 +9,7 @@ import { CartProvider } from './lib/cart';
 import { ContentProvider } from './lib/content';
 import { WishlistProvider } from './lib/wishlist';
 import './index.css';
+import './app-ui.css';
 import './lib/theme'; // sets <html data-theme> before the first render
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

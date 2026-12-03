@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { currentTheme } from './lib/theme';
 import Header from './components/Header';
+import CartDrawer from './components/CartDrawer';
 import Footer from './components/Footer';
 import WhatsAppButton from './components/WhatsAppButton';
 import { ConfigNotice, RequireAdmin, RequireAuth, Spinner } from './components/ui';
@@ -95,6 +96,7 @@ export default function App() {
       <RouteSeo />
       {!isAdmin && <Announcement />}
       {!isAdmin && <Header />}
+      {!isAdmin && <CartDrawer />}
       {!isAdmin && <ConfigNotice />}
       <main className="flex-1">
         {/* Route change: silver curtain wipe (RouteCurtain) + content rise. Opacity/transform only, so no layout shift. */}

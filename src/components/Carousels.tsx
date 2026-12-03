@@ -31,7 +31,7 @@ export function BannerCarousel() {
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.picture key={b!.id} className="absolute inset-0 block" initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}>
                 <source media="(min-width: 640px)" srcSet={b!.desktop_url || b!.mobile_url || ''} />
-                <img src={b!.mobile_url || b!.desktop_url || ''} alt={b!.alt || 'Aureson Apparels banner'} className="h-full w-full object-cover" fetchPriority={i === 0 ? 'high' : 'auto'} />
+                <img src={b!.mobile_url || b!.desktop_url || ''} alt={b!.alt || 'Aureson Apparels banner'} className="h-full w-full object-cover" {...(i === 0 ? ({ fetchpriority: 'high' } as Record<string, string>) : {})} />
               </motion.picture>
             </AnimatePresence>
           )}

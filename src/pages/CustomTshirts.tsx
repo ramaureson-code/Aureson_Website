@@ -22,7 +22,7 @@ export default function CustomTshirts() {
             <a href="#enquiry" className="btn btn-primary mt-8 gap-8">Start your project <ArrowUpRight size={16} /></a>
           </div>
           <div className="photo-zoom relative min-h-[22rem] bg-cement-400 lg:min-h-[34rem]">
-            <img src={img} alt="Aureson Polo ready for custom branding" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover object-top" />
+            <img src={img} alt="Aureson Polo ready for custom branding" {...({ fetchpriority: 'high' } as Record<string, string>)} className="absolute inset-0 h-full w-full object-cover object-top" />
           </div>
         </div>
       </section>

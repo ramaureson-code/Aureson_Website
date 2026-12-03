@@ -7,6 +7,9 @@ import InstagramFeed from '../components/InstagramFeed';
 import RecentlyViewed from '../components/RecentlyViewed';
 import { useSeo } from '../lib/seo';
 import Hero, { lines } from '../components/Hero';
+import ProductShelf from '../components/ProductShelf';
+import { useProducts } from '../lib/useProducts';
+import { isNew } from '../lib/shopFilter';
 
 export const WRAP = 'mx-auto w-full max-w-[90rem] px-4 sm:px-8 lg:px-[5.375rem]';
 const FEATURES = [[Scissors, 'Quality knitted garments'], [PenTool, 'Printing & embroidery'], [Layers, 'Custom orders from 30 pieces'], [Package, 'Delivering across India']] as const;
@@ -31,6 +34,11 @@ export default function Home() {
   const storyTitle = useContent('home_story_title'); const storyText = useContent('home_story_text');
   const servicesTitle = useContent('home_services_title'); const servicesText = useContent('home_services_text');
   const services = useContentList<unknown>('home_services').map(step).filter((s) => s.t).slice(0, 9);
+  const featuredKicker = useContent('home_featured_kicker'); const featuredTitle = useContent('home_featured_title');
+  const newKicker = useContent('home_new_kicker'); const newTitle = useContent('home_new_title');
+  const products = useProducts();
+  const featured = (products ?? []).filter((p) => p.is_featured).slice(0, 8);
+  const fresh = (products ?? []).filter((p) => isNew(p)).slice(0, 8);
   const audience = useContent('home_services_audience').split(',').map((s) => s.trim()).filter(Boolean);
   return (
     <>
@@ -87,6 +95,10 @@ export default function Home() {
           </div>
         </Stagger>
       </section>
+
+      {/* products: featured and new arrivals (each hides itself when empty) */}
+      <ProductShelf id="featured-title" className={`${WRAP} pb-16 sm:pb-20`} kicker={featuredKicker} title={<TwoTone text={featuredTitle} />} linkTo="/shop" linkLabel="Shop all" products={featured} />
+      <ProductShelf id="new-title" className={`${WRAP} pb-16 sm:pb-20`} kicker={newKicker} title={<TwoTone text={newTitle} />} linkTo="/shop?new=1" linkLabel="See all new" products={fresh} />
 
       {/* custom apparel */}
       <section className="mx-auto w-full max-w-[90rem] lg:px-[1.375rem]" aria-labelledby="brand-title">

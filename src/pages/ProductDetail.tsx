@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { BadgePercent, Check, Minus, Plus, Ruler, Star, Tag, Truck } from 'lucide-react';
 import { Spinner, Tick } from '../components/ui';
@@ -56,6 +56,7 @@ const ModelViewer = lazy(() => import('../components/ProductViewer').then((m) =>
 
 export default function ProductDetail() {
   const { slug = '' } = useParams();
+  const [sp] = useSearchParams();   // ?color=Navy (from a colour dot on a shop card) pre-selects that colour
   const nav = useNavigate(); const { add } = useCart(); const site = useSite();
   const defUse = useContent('default_how_to_use'); const defCare = useContent('default_care');
   const [p, setP] = useState<Product | null | undefined>(undefined);
@@ -81,7 +82,7 @@ export default function ProductDetail() {
 
   useEffect(() => {
     setP(undefined); setImg(0); setSize(''); setMsg('');
-    fetchProduct(slug).then((x) => { setP(x); if (x?.product_variants?.length) setColor(x.product_variants[0].color); setQty(x?.min_order_qty ?? 1); if (x) loadReviews(x.id); }).catch(() => setP(null));
+    fetchProduct(slug).then((x) => { setP(x); if (x?.product_variants?.length) { const want = (sp.get('color') || '').toLowerCase(); setColor((x.product_variants.find((v) => v.color.toLowerCase() === want) ?? x.product_variants[0]).color); } setQty(x?.min_order_qty ?? 1); if (x) loadReviews(x.id); }).catch(() => setP(null));
     fetchProducts().then(setOthers).catch(() => setOthers([]));
   }, [slug]);
   useEffect(() => { document.body.classList.add('pdp'); return () => document.body.classList.remove('pdp'); }, []);

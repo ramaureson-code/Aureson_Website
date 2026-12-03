@@ -16,11 +16,11 @@ select v.slug, v.name, v.description, (select id from public.categories where sl
 from (values
  ('test-classic-round-neck-tee', 'Classic Round Neck T-Shirt', 'Everyday round neck tee in soft combed cotton. Holds its shape and colour after repeated washes.',
    'round-neck', 'Combed Cotton', 180, 'Half sleeve', 299, 399, 200, 1, false, true, true, true, 0,
-   '[]', array['Free delivery above Rs 999'], array['100% combed cotton','Pre-shrunk','Ribbed neck that keeps its shape'],
+   '[]', array[]::text[], array['100% combed cotton','Pre-shrunk','Ribbed neck that keeps its shape'],
    '{"Fit":"Regular","Neck":"Round neck","Pattern":"Solid"}'),
  ('test-comfort-fit-tee', 'Comfort Fit Cotton Tee', 'A relaxed, roomier cut for all-day wear. Soft on skin, easy to layer.',
    'comfort-tees', 'Cotton', 200, 'Half sleeve', 349, 449, 220, 1, false, true, false, false, 10,
-   '[]', array['10% off this week'], array['Relaxed fit','Breathable cotton knit','Tag-free neck'],
+   '[]', array['10% off'], array['Relaxed fit','Breathable cotton knit','Tag-free neck'],
    '{"Fit":"Relaxed","Neck":"Round neck","Pattern":"Solid"}'),
  ('test-oversize-drop-shoulder-tee', 'Oversize Drop-Shoulder Tee', 'Heavy 240 GSM cotton with a dropped shoulder and boxy body. Street-style look.',
    'oversize', 'Heavy Cotton', 240, 'Half sleeve', 549, 699, 280, 1, false, true, true, true, 0,
@@ -39,17 +39,17 @@ from (values
    'active', 'Polyester', 160, 'Half sleeve', 349, 449, 170, 1, false, true, true, false, 0,
    '[]', array[]::text[], array['Breathable mesh feel','Anti-odour finish','Flatlock seams'],
    '{"Fit":"Athletic","Neck":"Round neck","Pattern":"Solid"}'),
- ('test-gym-tank-top', 'Gym Tank Top', 'Sleeveless tank with deep armholes and a soft cotton blend. Low stock on purpose to test the alerts.',
+ ('test-gym-tank-top', 'Gym Tank Top', 'Sleeveless tank with deep armholes and a soft cotton blend. Almost sold out on purpose, to test the "Only N left" label and the low-stock alerts.',
    'tank-tops', 'Cotton Blend', 170, 'Sleeveless', 249, 329, 150, 1, false, true, false, false, 0,
    '[]', array[]::text[], array['Deep armholes','Soft cotton blend'],
    '{"Fit":"Slim","Neck":"Round neck","Pattern":"Solid"}'),
  ('test-fleece-hoodie', 'Fleece Hoodie', 'Brushed fleece inside, kangaroo pocket, drawcord hood. Warm without being bulky.',
    'hoodies', 'Cotton Fleece', 320, 'Full sleeve', 899, 1199, 550, 1, false, true, true, false, 0,
-   '[]', array['Free delivery above Rs 999'], array['320 GSM brushed fleece','Kangaroo pocket','Ribbed cuffs and hem'],
+   '[]', array[]::text[], array['320 GSM brushed fleece','Kangaroo pocket','Ribbed cuffs and hem'],
    '{"Fit":"Regular","Hood":"Drawcord hood","Pattern":"Solid"}'),
  ('test-zip-jacket', 'Zip-up Track Jacket', 'Full-zip track jacket with side pockets and a stand collar. Discount applied on purpose.',
    'jackets', 'Poly Cotton', 280, 'Full sleeve', 1299, 1699, 600, 1, false, true, false, true, 15,
-   '[]', array['15% off, limited stock'], array['Full zip','Two zip pockets','Stand collar'],
+   '[]', array['15% off'], array['Full zip','Two zip pockets','Stand collar'],
    '{"Fit":"Regular","Closure":"Zip","Pattern":"Solid"}'),
  ('test-gym-shorts', 'Gym Shorts', 'Lightweight shorts with an elastic waist, drawcord and zip pocket.',
    'gym-shorts', 'Polyester', 150, 'NA', 399, 499, 180, 1, false, true, false, false, 0,
@@ -61,7 +61,7 @@ from (values
    '{"Fit":"Regular","Length":"Full length"}'),
  ('test-custom-team-jersey', 'Custom Team Jersey (made to order)', 'Your team name, numbers and logo, printed or embroidered. Made to order, minimum 30 pieces.',
    'active', 'Polyester', 160, 'Half sleeve', 399, 499, 190, 30, true, true, true, false, 0,
-   '[{"min_qty":50,"percent":8},{"min_qty":100,"percent":15}]', array['Made to order, 7-10 working days'],
+   '[{"min_qty":50,"percent":8},{"min_qty":100,"percent":15}]', array['Made to order, minimum 30 pieces'],
    array['Custom name and number','Printing or embroidery','Team colours'],
    '{"Fit":"Athletic","Neck":"Round neck","Pattern":"Custom"}'),
  ('test-sold-out-vest', 'Gym Vest', 'Out of stock on purpose, to test the Sold out label in the shop and in Admin.',
@@ -88,7 +88,7 @@ from (values
  ('test-pique-polo',                 'PQP',  array['S','M','L','XL','XXL'], array['Navy','Royal Blue','Maroon','White'],    35),
  ('test-dryfit-polo',                'DFP',  array['S','M','L','XL'],       array['Black','Navy','Red'],                    30),
  ('test-active-dryfit-tee',          'ADT',  array['S','M','L','XL'],       array['Black','Orange','Sky Blue'],             30),
- ('test-gym-tank-top',               'GTT',  array['S','M','L','XL'],       array['Black','Red'],                            8),
+ ('test-gym-tank-top',               'GTT',  array['S','M','L','XL'],       array['Black','Red'],                            1),
  ('test-fleece-hoodie',              'HOOD', array['S','M','L','XL'],       array['Black','Navy','Maroon'],                 20),
  ('test-zip-jacket',                 'ZJK',  array['M','L','XL'],           array['Black','Navy'],                          15),
  ('test-gym-shorts',                 'GSH',  array['S','M','L','XL'],       array['Black','Navy','Red'],                    25),
@@ -101,6 +101,9 @@ join public.products p on p.slug = v.slug
 cross join lateral unnest(v.sizes) as s(size)
 cross join lateral unnest(v.colors) as c(color)
 on conflict do nothing;
+
+-- Only the products flagged "new arrival" should read as new: the rest were "added" three months ago.
+update public.products set created_at = now() - interval '90 days' where slug like 'test-%' and not new_arrival;
 
 -- A few odd cases so the stock labels have something to show.
 update public.product_variants set stock = 0 where sku = 'TEST-HOOD-XL-BLACK';        -- one size out on a product that is otherwise in stock

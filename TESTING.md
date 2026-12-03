@@ -81,6 +81,9 @@ The automated suites (`npm test`) already pass on a developer machine. They run 
 - **Bulk page:** submit an enquiry, confirm it arrives by email and shows no estimate. **Instagram:** click an image tile and a video tile, both must open Instagram. **Invoice:** download from Orders for a shop order and save as PDF.
 - **Dashboard:** charts match the orders you created.
 
+- **Shop cards and Quick view:** on /shop and the Home rows, hover a card (the Quick view pill slides up) and on a phone check the round eye button. Open Quick view: pressing Add to cart before choosing a size says so; choosing a size and adding closes it and opens the mini cart. Tab through the popup (focus stays inside), Escape closes it. Colour dots open the product in that colour. Hover a dot on a card without a photo: the drawing changes colour.
+- **Mini cart:** + and − change the quantity, the bin removes the line, Escape or the dark area closes it. For a product with bulk tiers the hint "Add N more … to get X% off" shows and its bar fills as you add. On /cart and /checkout the header bag goes to the cart page instead of opening the drawer. The page behind must not scroll while it is open, and must scroll again after.
+- **Header and motion:** the header shrinks after a short scroll and grows back at the top; with the OS "reduce motion" setting on, nothing slides or fades.
 - **3D / 360° viewer:** after `npm install` (adds `three`), upload 12+ turntable photos and a small .glb to a product in Admin. Check the 360° and 3D tabs on desktop and a phone (drag, swipe, page still scrolls vertically), then try a broken model URL and confirm it falls back to photos.
 
 ## Backend hardening (migrations 009 and 010)

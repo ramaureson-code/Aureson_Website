@@ -79,11 +79,13 @@ export default function Shop() {
   const [cats, setCats] = useState<Category[]>([]);
   const [all, setAll] = useState<Product[] | null>(null);
   const [err, setErr] = useState(''); const [drawer, setDrawer] = useState(false);
+  const [intro, setIntro] = useState(true);   // the card-by-card entrance plays once, on first load; filtering then re-flows without waiting
   const f = useMemo(() => fromParams(sp), [sp]);
   const set = (patch: Partial<Filters>) => setSp(toParams({ ...f, ...patch }), { replace: true });
 
   useEffect(() => { fetchCategories().then(setCats).catch(() => undefined); fetchProducts().then(setAll).catch(() => { setErr('Could not load products. Please try again.'); setAll([]); }); }, []);
   useEffect(() => { lockScroll(drawer); return () => lockScroll(false); }, [drawer]);
+  useEffect(() => { if (!all) return; const t = window.setTimeout(() => setIntro(false), 900); return () => window.clearTimeout(t); }, [all]);
 
   const list = useMemo(() => applyFilters(all ?? [], f), [all, f]);
   const fresh = useMemo(() => (all ?? []).filter((p) => isNew(p)).slice(0, 12), [all]);
@@ -150,7 +152,7 @@ export default function Shop() {
               {all === null ? <ProductSkeletons n={6} /> : (
                 <AnimatePresence mode="popLayout">
                   {list.map((p, i) => (
-                    <motion.div key={p.id} layout initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.45, delay: Math.min(i, 8) * 0.04 }}><ProductCard p={p} /></motion.div>
+                    <motion.div key={p.id} layout initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.4, delay: intro ? Math.min(i, 8) * 0.04 : 0 }}><ProductCard p={p} /></motion.div>
                   ))}
                 </AnimatePresence>
               )}

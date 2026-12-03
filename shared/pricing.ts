@@ -22,6 +22,13 @@ export function effectivePercent(rule: DiscountRule, productQty: number): number
 }
 export const unitPrice = (base: number, pct: number) => round2(base * (1 - pct / 100));
 
+/** The next bulk tier worth reaching: how many more pieces of this product unlock a bigger discount (null when none is left). */
+export function nextBulkTier(rule: DiscountRule, productQty: number): { need: number; percent: number } | null {
+  const now = effectivePercent(rule, productQty);
+  const next = cleanTiers(rule.bulk_tiers).find((t) => t.min_qty > productQty && t.percent > now);
+  return next ? { need: next.min_qty - productQty, percent: next.percent } : null;
+}
+
 export interface CartPriceLine extends DiscountRule { productId: string; basePrice: number; quantity: number }
 export interface PricedLine { unit: number; list: number; percent: number; lineTotal: number }
 

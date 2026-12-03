@@ -17,7 +17,7 @@ export default function Hero() {
     <section className="relative mx-auto w-full max-w-[90rem] lg:px-[1.375rem]" aria-labelledby="hero-title">
       <div className="relative isolate flex min-h-[38rem] overflow-hidden bg-cement-400 sm:min-h-[42rem] lg:min-h-[45.6rem]">
         {/* photo: right part on laptops, full background on phones */}
-        <motion.img src={img} alt="Model wearing an Aureson Polo T-shirt" fetchPriority="high" initial={{ opacity: 0, scale: 1.03 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.1, ease }}
+        <motion.img src={img} alt="Model wearing an Aureson Polo T-shirt" {...({ fetchpriority: 'high' } as Record<string, string>)} initial={{ opacity: 0, scale: 1.03 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.1, ease }}
           className="absolute inset-0 -z-10 h-full w-full object-cover object-[60%_top] lg:left-auto lg:right-0 lg:w-[53.5%] lg:object-top" />
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-cement-400/95 via-cement-400/60 to-transparent lg:hidden" />
 

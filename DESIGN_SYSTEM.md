@@ -156,6 +156,15 @@ Rules of thumb:
 - The studio `.field` rule has specificity 0,3,0, so an admin override of an input style needs the `:root [data-surface="admin"]` prefix to win.
 - Motion respects `prefers-reduced-motion`.
 
+## Shop UI (cards, Quick view, mini cart)
+
+- **ProductCard** (`src/components/ProductCard.tsx`): one card for the shop, the Home rows and the rails. Media on top (photo, or a drawing on a soft studio background), details below, colour dots last (pinned to the bottom so cards in a row line up). Corner badges stack at the top-left; only exceptions are shown (see `availability()`). The heart is top-right. No 3D and no flip on cards: they built a WebGL model per card and looked like a toy before photos existed. 3D and 360° live on the product page.
+- **Quick view** (`QuickView.tsx`): a dialog (a bottom sheet on phones). It is rendered into `document.body` so a card's scroll-in animation can never become its containing block. Focus is trapped, Escape closes, the page behind is locked.
+- **Mini cart** (`CartDrawer.tsx`): opened by `add()` or the header bag (`useCart().openDrawer`). The "next bulk discount" hint comes from `nextBulkTier()` in `shared/pricing.ts` (tested in `scripts/test-logic.ts`).
+- **Toast** (`Toast.tsx`): `useToast().show('text', 'ok' | 'wish')`. One live region, newest three, 2.6 s each.
+- **Header**: 76 px (100 px on desktop) at the top, 60 px (72 px) once scrolled; thresholds 56 px down and 8 px up so it cannot flicker.
+- Rules: nothing under 12 px, touch targets 40 px or more, every animation has a `motion-reduce` or `prefers-reduced-motion` fallback, and the layer must not add a heavy library (the 3D library is already the largest file).
+
 ## Themes
 
 Two looks use the same pages, copy, routes and logic. Only tokens and surfaces change.

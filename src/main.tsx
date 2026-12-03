@@ -8,6 +8,7 @@ import { AuthProvider } from './lib/auth';
 import { CartProvider } from './lib/cart';
 import { ContentProvider } from './lib/content';
 import { WishlistProvider } from './lib/wishlist';
+import { ToastProvider } from './components/Toast';
 import './index.css';
 import './app-ui.css';
 import './lib/theme'; // sets <html data-theme> before the first render
@@ -21,7 +22,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           <ContentProvider>
             <CartProvider>
               <WishlistProvider>
-                <ErrorBoundary><App /></ErrorBoundary>
+                <ToastProvider>
+                  <ErrorBoundary><App /></ErrorBoundary>
+                </ToastProvider>
               </WishlistProvider>
             </CartProvider>
           </ContentProvider>

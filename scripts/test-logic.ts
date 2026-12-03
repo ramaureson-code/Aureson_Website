@@ -1,6 +1,6 @@
 // Run with: npm run test:logic   (pure logic: pricing, coupons, shop filters)
 import assert from 'node:assert/strict';
-import { couponDiscount, effectivePercent, priceLines, unitPrice, type Coupon } from '../shared/pricing';
+import { couponDiscount, effectivePercent, nextBulkTier, priceLines, unitPrice, type Coupon } from '../shared/pricing';
 import { applyFilters, EMPTY_FILTERS, facets, fromParams, isNew, toParams, type Filters } from '../src/lib/shopFilter';
 import type { Product } from '../src/lib/types';
 import { amountInWords, gstBreakup } from '../shared/invoice';
@@ -22,6 +22,15 @@ t('bulk tiers use quantity summed across sizes of the same product', () => {
   assert.deepEqual(r.lines.map((l) => l.unit), [90, 90, 200]); assert.equal(r.subtotal, 2900); assert.equal(r.listTotal, 3200);
 });
 t('discount is capped at 90%', () => assert.equal(effectivePercent({ discount_percent: 99, bulk_tiers: [] }, 1), 90));
+t('next bulk tier: pieces still needed and the discount they unlock', () => {
+  const r = { discount_percent: 0, bulk_tiers: [{ min_qty: 30, percent: 8 }, { min_qty: 100, percent: 15 }] };
+  assert.deepEqual(nextBulkTier(r, 1), { need: 29, percent: 8 });
+  assert.deepEqual(nextBulkTier(r, 29), { need: 1, percent: 8 });
+  assert.deepEqual(nextBulkTier(r, 30), { need: 70, percent: 15 });     // first tier reached: point at the next one
+  assert.equal(nextBulkTier(r, 100), null);                              // top tier reached
+  assert.equal(nextBulkTier({ discount_percent: 0, bulk_tiers: [] }, 5), null);
+  assert.equal(nextBulkTier({ discount_percent: 20, bulk_tiers: [{ min_qty: 30, percent: 8 }] }, 1), null); // a tier that is no better than the product discount is not worth advertising
+});
 const base: Coupon = { code: 'SAVE10', kind: 'percent', value: 10, min_order: 500, max_uses: 2, used_count: 0, expires_at: null, is_active: true };
 t('percent coupon', () => assert.deepEqual(couponDiscount(base, 1000), { ok: true, amount: 100 }));
 t('flat coupon never exceeds the subtotal', () => assert.equal(couponDiscount({ ...base, kind: 'flat', value: 5000, min_order: 0 }, 300).amount, 300));

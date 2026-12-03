@@ -247,20 +247,17 @@ body {
 .chip.bg-ink, .chip.bg-ink\/85 { background: #dcd3f8; color: #1d2126; }
 .announce { background: #efeafd; color: #1d2126; }
 
-/* ---- 3D card flip (shop product cards): hover on mouse, or the Details toggle on touch ---- */
-.flip-scene { perspective: 1400px; }
-.flip-inner { position: relative; transform-style: preserve-3d; transition: transform .75s var(--ease); }
-.flip-inner.is-flipped { transform: rotateY(180deg); }
-@media (hover: hover) and (pointer: fine) { .flip-scene:hover .flip-inner { transform: rotateY(180deg); } }
-.flip-front, .flip-back { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.flip-back { position: absolute; inset: 0; transform: rotateY(180deg); }
+/* ---- Header links: a thin line draws in on hover. The active link has its own sliding bar, so it is skipped here. ---- */
+.nav-link::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left center; transition: transform .3s var(--ease); }
+.nav-link:hover::after { transform: scaleX(1); }
+.nav-link[aria-current]::after { display: none; }
 
 /* ---- Scroll-linked rise for cards (CSS scroll timeline; browsers without it simply show the cards) ---- */
 @supports (animation-timeline: view()) {
   @keyframes scroll-rise { from { opacity: 0; transform: translateY(40px) scale(.98); } to { opacity: 1; transform: none; } }
   .scroll-rise { animation: scroll-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
 }
-@media (prefers-reduced-motion: reduce) { .scroll-rise { animation: none; } .flip-inner { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .scroll-rise { animation: none; } .nav-link::after { transition: none; } }
 
 /* ---- Hero depth layers: --px / --py (-0.5..0.5) set by the pointer; --d is each layer's depth ---- */
 .hero-layer { transform: translate3d(calc(var(--px, 0) * var(--d, 0) * 1px), calc(var(--py, 0) * var(--d, 0) * 1px), 0); transition: transform .7s var(--ease); will-change: transform; }

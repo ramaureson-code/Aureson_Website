@@ -44,6 +44,18 @@ function useSectionInView(id: string, enabled: boolean) {
   return inView;
 }
 
+/** True once the page has been scrolled a little. Two thresholds, so the header does not flicker around the edge. */
+function useScrolled() {
+  const [s, setS] = useState(false);
+  useEffect(() => {
+    let raf = 0;
+    const on = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const y = window.scrollY; setS((v) => (v ? y > 8 : y > 56)); }); };
+    on(); window.addEventListener('scroll', on, { passive: true });
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', on); };
+  }, []);
+  return s;
+}
+
 /** The full logo (mark + "Aureson / Be sportive"), or the owner's own logo from Admin -> Site content. */
 export function Brand({ className = 'h-14 sm:h-[4.5rem]' }: { className?: string; light?: boolean }) {
   const site = useSite();
@@ -60,7 +72,8 @@ const iconBtn = 'relative grid h-10 w-10 place-items-center rounded-md text-ink 
 export default function Header() {
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
-  const { count, bump } = useCart();
+  const { count, bump, openDrawer } = useCart();
+  const scrolled = useScrolled();
   const wish = useWishlist();
   const { user, isAdmin, signOut } = useAuth();
   const loc = useLocation();
@@ -89,12 +102,12 @@ export default function Header() {
   const out = async () => { await signOut(); nav('/'); };
 
   return (
-    <header className="sticky top-0 z-40 border-b hairline bg-pearl">
-      <div className="mx-auto flex h-[4.75rem] w-full max-w-[90rem] items-center gap-4 px-4 sm:h-[6.25rem] sm:px-8 lg:px-14">
-        <Brand />
+    <header className={`sticky top-0 z-40 border-b hairline bg-pearl transition-shadow duration-300 ${scrolled ? 'shadow-[0_8px_24px_-18px_rgba(31,36,48,.35)]' : ''}`}>
+      <div className={`mx-auto flex w-full max-w-[90rem] items-center gap-4 px-4 transition-[height] duration-300 ease-out motion-reduce:transition-none sm:px-8 lg:px-14 ${scrolled ? 'h-[3.75rem] sm:h-[4.5rem]' : 'h-[4.75rem] sm:h-[6.25rem]'}`}>
+        <Brand className={`transition-[height] duration-300 ease-out motion-reduce:transition-none ${scrolled ? 'h-10 sm:h-12' : 'h-14 sm:h-[4.5rem]'}`} />
         <nav className="ml-auto hidden h-full items-stretch gap-8 lg:flex" aria-label="Main">
           {NAV.map((n) => {
-            const cls = (on: boolean) => `relative flex items-center text-[15px] transition-colors ${on ? 'text-brand-500' : 'text-ink hover:text-brand-500'}`;
+            const cls = (on: boolean) => `nav-link relative flex items-center text-[15px] transition-colors ${on ? 'text-brand-500' : 'text-ink hover:text-brand-500'}`;
             const bar = <motion.span layoutId="nav-underline" className="absolute inset-x-0 bottom-0 h-px bg-brand-500" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />;
             if (n.section) {
               const on = lit(n, false);
@@ -129,7 +142,8 @@ export default function Header() {
               )}
             </AnimatePresence>
           </div>
-          <Link to="/cart" className={iconBtn} aria-label={`Cart, ${count} items`}>
+          <Link to="/cart" className={iconBtn} aria-label={`Cart, ${count} items`}
+            onClick={(e) => { if (loc.pathname === '/cart' || loc.pathname === '/checkout' || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); openDrawer(); }}>
             <ShoppingBag size={20} strokeWidth={1.6} />
             {count > 0 && (
               <motion.span key={bump} initial={{ scale: 0.4 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 500, damping: 18 }}

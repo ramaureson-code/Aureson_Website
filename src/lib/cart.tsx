@@ -9,6 +9,7 @@ export interface CartLine {
 export interface PricedCartLine extends CartLine { unit: number; percent: number; lineTotal: number }
 interface CartCtx {
   lines: CartLine[]; priced: PricedCartLine[]; count: number; subtotal: number; listTotal: number; savings: number; bump: number;
+  drawerOpen: boolean; openDrawer: () => void; closeDrawer: () => void;
   add: (l: CartLine) => void; setQty: (variantId: string, q: number) => void; remove: (variantId: string) => void; clear: () => void;
 }
 const KEY = 'aureson.cart.v1';
@@ -26,15 +27,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
     try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; }
   });
   const [bump, setBump] = useState(0);
+  const [drawerOpen, setDrawerOpen] = useState(false);   // the slide-out mini cart; adding an item opens it
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(lines)); } catch { /* storage unavailable */ } }, [lines]);
 
   const value = useMemo<CartCtx>(() => {
     const { priced, subtotal, listTotal, savings } = priceCart(lines);
     return {
-      lines, priced, bump, subtotal, listTotal, savings,
+      lines, priced, bump, subtotal, listTotal, savings, drawerOpen,
+      openDrawer: () => setDrawerOpen(true), closeDrawer: () => setDrawerOpen(false),
       count: lines.reduce((s, l) => s + l.quantity, 0),
       add: (l) => {
         setBump((b) => b + 1);
+        setDrawerOpen(true);
         setLines((prev) => {
           const ex = prev.find((x) => x.variantId === l.variantId);
           const cap = (q: number) => (l.madeToOrder ? q : Math.min(q, l.stock));
@@ -46,7 +50,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       remove: (id) => setLines((prev) => prev.filter((x) => x.variantId !== id)),
       clear: () => setLines([]),
     };
-  }, [lines, bump]);
+  }, [lines, bump, drawerOpen]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -119,6 +119,12 @@ The bold sportswear look. Tokens and overrides are in `src/sport.css` (loaded af
 
 **Motion.** Page: smooth scrolling (Lenis), route curtain, scroll-progress bar. Home: hero text rises line by line, the hero photo and the outlined wordmark drift at different speeds as you scroll (`useScroll`), a rotating badge, photo wipes (`ClipReveal`), counters (`CountUp`), staggered cards. Everything respects reduced motion.
 
+**More pieces (phase 2).**
+- **TeeDesigner** (`src/components/TeeDesigner.tsx`, on /custom-tshirts): a live SVG shirt. Colour, print position (front chest, front centre, back), name, number, print colour and an optional logo (PNG, JPG or WebP; shown from a local object URL, never uploaded until the form is sent). "Use this design in my enquiry" passes `{ color, placement, notes, files }` to `EnquiryForm` through its `defaults` prop (remounted with a new `key`) and scrolls to the form. It is a guide: the quotation and design preview confirm everything.
+- **Lookbook** (`Lookbook.tsx`, on Home and About): two rows of photos sliding in opposite directions. The six photos come from the site-content keys (`hero_image`, `home_edit_image`, `home_brand_image`, `about_image`, `custom_image`, `home_edit_image2`), so Admin edits flow in; each is cropped three ways to fill a wall.
+- **ClipReveal** (`motion.tsx`): the photo wipe. **BackToTop**: bottom-left after a long scroll. **Sign-in** pages show a photo beside the form (not the staff login). **FAQ** has a search box. **Contact** leads with three big tiles (WhatsApp, call, email). **Bulk** and **Custom T-shirts** open with a dark hero; every plain fact on them is from the client's own FAQ and About text.
+- The hero buttons are magnetic (`Magnetic`): they lean toward a mouse pointer.
+
 **Pitfalls found while building it.**
 - `.outline-text` must use `-webkit-text-fill-color: transparent`, not `color: transparent`: the stroke uses `currentColor`, so a transparent colour makes the outline vanish.
 - Do not animate a clipped element that is also the one watched for scrolling into view (`whileInView` on an element whose own `clip-path` hides it never fires on phones). `ClipReveal` watches a wrapper and clips an inner element.

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowUpRight, Scissors, Truck } from 'lucide-react';
 import { useContent } from '../lib/content';
+import { Magnetic } from './motion';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 export const lines = (text: string) => text.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
@@ -42,8 +43,8 @@ export default function Hero() {
           </h1>
           <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.45, ease }} className="mt-7 max-w-md text-[17px] leading-[1.7] text-white/75">{sub}</motion.p>
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.55, ease }} className="mt-9 flex flex-wrap gap-3">
-            <Link to="/shop" className="btn btn-primary gap-6">Shop the collection <ArrowUpRight size={16} /></Link>
-            <Link to="/custom-tshirts" className="btn btn-frost gap-6">Design a custom tee <ArrowUpRight size={16} /></Link>
+            <Magnetic strength={0.22}><Link to="/shop" className="btn btn-primary gap-6">Shop the collection <ArrowUpRight size={16} /></Link></Magnetic>
+            <Magnetic strength={0.22}><Link to="/custom-tshirts" className="btn btn-frost gap-6">Design a custom tee <ArrowUpRight size={16} /></Link></Magnetic>
           </motion.div>
           <motion.ul initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.9, delay: 0.8 }} className="mt-10 flex flex-wrap gap-x-8 gap-y-3 text-[14px] font-medium text-white/70">
             <li className="inline-flex items-center gap-2.5"><Scissors size={17} className="text-brand-400" aria-hidden /> Custom orders from 30 pcs</li>

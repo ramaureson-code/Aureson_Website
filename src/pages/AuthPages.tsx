@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useContent } from '../lib/content';
 import { useAuth } from '../lib/auth';
 import { supabase } from '../lib/supabase';
 
@@ -19,6 +20,22 @@ function recordAttempt(failed: boolean) {
     const s = JSON.parse(sessionStorage.getItem(LOCK_KEY) || '{}'); const n = (s.n ?? 0) + 1;
     sessionStorage.setItem(LOCK_KEY, JSON.stringify(n >= MAX_TRIES ? { n: 0, until: Date.now() + LOCK_MS } : { n, until: 0 }));
   } catch { /* storage unavailable: no local lock */ }
+}
+
+/** The photo beside the form on customer pages. */
+function AuthPhoto() {
+  const img = useContent('about_image') || '/images/about.webp';
+  return (
+    <aside aria-hidden className="sport-dark relative hidden min-h-[70vh] overflow-hidden lg:block">
+      <img src={img} alt="" className="absolute inset-0 h-full w-full object-cover object-top opacity-80" />
+      <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/30 to-ink/10" />
+      <div className="absolute inset-x-0 bottom-0 p-10 xl:p-14">
+        <p className="kicker">Aureson Apparels</p>
+        <p className="mt-4 font-impact text-[5rem] font-extrabold uppercase leading-[.88]">Be<br /><span className="text-brand-500">sportive.</span></p>
+        <ul className="mt-6 space-y-2 text-[15px] text-white/75"><li>Track every order</li><li>Save your favourites</li><li>Check out faster</li></ul>
+      </div>
+    </aside>
+  );
 }
 
 export default function AuthPages({ mode }: { mode: Mode }) {
@@ -69,6 +86,8 @@ export default function AuthPages({ mode }: { mode: Mode }) {
   const needsEmail = mode !== 'reset';
   const needsPw = mode !== 'forgot';
   return (
+    <div className={mode === 'staff' ? '' : 'lg:grid lg:grid-cols-[1.05fr_1fr]'}>
+      {mode !== 'staff' && <AuthPhoto />}
     <div className="container-x grid min-h-[70vh] place-items-center py-12">
       <motion.div initial={{ opacity: 0, y: 24, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }} className="glass w-full max-w-md rounded-[2rem] p-8">
         <img src="/logo-mark.png" alt="" className="mx-auto h-12 w-auto" />
@@ -93,6 +112,7 @@ export default function AuthPages({ mode }: { mode: Mode }) {
           {(mode === 'forgot' || mode === 'staff') && <p><Link to="/login" className="font-semibold text-brand-600">Customer sign in</Link></p>}
         </div>
       </motion.div>
+    </div>
     </div>
   );
 }

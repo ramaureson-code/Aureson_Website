@@ -105,7 +105,8 @@
 
 /* ---- page heroes on inner pages: a dark band ---- */
 :root[data-theme="sport"] .page-hero { background: #0d0f12; color: #fff; padding-top: clamp(3rem, 6vw, 5rem); padding-bottom: clamp(2.5rem, 5vw, 4rem); position: relative; overflow: hidden; }
-:root[data-theme="sport"] .page-hero::after { content: ""; position: absolute; right: -8%; top: -40%; width: 46vw; height: 46vw; max-width: 40rem; max-height: 40rem; border-radius: 50%; background: radial-gradient(closest-side, rgba(229,35,45,.34), transparent 70%); pointer-events: none; }
+:root[data-theme="sport"] .page-hero::after { content: ""; position: absolute; right: -8%; top: -40%; width: 46vw; height: 46vw; max-width: 40rem; max-height: 40rem; border-radius: 50%; background: radial-gradient(closest-side, rgba(229,35,45,.34), transparent 70%); pointer-events: none; z-index: 0; }
+:root[data-theme="sport"] .page-hero > * { position: relative; z-index: 1; }   /* the words sit above the glow */
 :root[data-theme="sport"] .page-hero .lead { color: rgba(255,255,255,.72); }
 :root[data-theme="sport"] .page-hero .display-page { color: #fff; }
 

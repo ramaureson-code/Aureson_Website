@@ -15,13 +15,13 @@ const OK_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
 const TYPES_HINT = 'Use JPG, PNG, WebP or PDF under 10 MB.';
 
 export interface EnquiryExtra { details?: Record<string, string>; message?: string }
-export interface EnquiryDefaults { quantity?: number; product?: string; fabric?: string; gsm?: number }
+export interface EnquiryDefaults { quantity?: number; product?: string; fabric?: string; gsm?: number; color?: string; placement?: string; notes?: string; files?: File[] }
 export default function EnquiryForm({ kind, title, extra, defaults }: { kind: Kind; title: string; extra?: EnquiryExtra; defaults?: EnquiryDefaults }) {
   const site = useSite();
   const [chan, setChan] = useState<'both' | 'whatsapp' | 'email'>('both');
   const [sent, setSent] = useState<{ wa: boolean; email: boolean }>({ wa: false, email: false });
   const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const [done, setDone] = useState<string | null>(null);
-  const [files, setFiles] = useState<File[]>([]);
+  const [files, setFiles] = useState<File[]>(defaults?.files ?? []);
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault(); setErr('');
@@ -91,10 +91,10 @@ export default function EnquiryForm({ kind, title, extra, defaults }: { kind: Ki
             <div><label className="label" htmlFor="e-prod">Product</label><select id="e-prod" name="product" className="field" defaultValue={defaults?.product}>{(defaults?.product && !PRODUCTS.includes(defaults.product) ? [defaults.product, ...PRODUCTS] : PRODUCTS).map((x) => <option key={x}>{x}</option>)}</select></div>
             <div><label className="label" htmlFor="e-fab">Fabric</label><select id="e-fab" name="fabric" className="field" defaultValue={defaults?.fabric}>{FABRICS.map((x) => <option key={x}>{x}</option>)}</select></div>
             <div><label className="label" htmlFor="e-gsm">GSM (140–400)</label><input id="e-gsm" name="gsm" type="number" min={140} max={400} className="field" defaultValue={defaults?.gsm} placeholder="e.g. 180" /></div>
-            <div><label className="label" htmlFor="e-col">Colour(s)</label><input id="e-col" name="color" maxLength={120} className="field" placeholder="e.g. Navy, White" /></div>
+            <div><label className="label" htmlFor="e-col">Colour(s)</label><input id="e-col" name="color" maxLength={120} defaultValue={defaults?.color} className="field" placeholder="e.g. Navy, White" /></div>
             <div><label className="label" htmlFor="e-sz">Size split</label><input id="e-sz" name="sizes" maxLength={200} className="field" placeholder="e.g. S10, M20, L20, XL10" /></div>
             <div><label className="label" htmlFor="e-m">Customisation method</label><select id="e-m" name="method" className="field">{METHODS.map((x) => <option key={x}>{x}</option>)}</select></div>
-            <div><label className="label" htmlFor="e-pl">Design placement</label><select id="e-pl" name="placement" className="field">{PLACEMENTS.map((x) => <option key={x}>{x}</option>)}</select></div>
+            <div><label className="label" htmlFor="e-pl">Design placement</label><select id="e-pl" name="placement" className="field" defaultValue={defaults?.placement}>{PLACEMENTS.map((x) => <option key={x}>{x}</option>)}</select></div>
             <div><label className="label" htmlFor="e-dl">Needed by</label><input id="e-dl" name="deadline" type="date" className="field" /></div>
             <div className="sm:col-span-2">
               <label className="label" htmlFor="e-f">Upload logo / design (optional, up to 5 files)</label>
@@ -102,7 +102,7 @@ export default function EnquiryForm({ kind, title, extra, defaults }: { kind: Ki
               {files.length > 0 && <p className="mt-1 text-xs text-ink-500">{files.map((f) => f.name).join(', ')}</p>}
             </div>
           </>)}
-          <div className="sm:col-span-2"><label className="label" htmlFor="e-msg">{kind === 'contact' ? 'Message *' : 'Names, numbers & other notes'}</label><textarea id="e-msg" name="message" rows={4} maxLength={4000} required={kind === 'contact'} className="field" /></div>
+          <div className="sm:col-span-2"><label className="label" htmlFor="e-msg">{kind === 'contact' ? 'Message *' : 'Names, numbers & other notes'}</label><textarea id="e-msg" name="message" rows={4} defaultValue={defaults?.notes} maxLength={4000} required={kind === 'contact'} className="field" /></div>
           {kind !== 'contact' && <p className="text-xs text-ink-500 sm:col-span-2">Process: quotation on WhatsApp → design preview/sample approval → 50% advance → production. Custom orders cannot be cancelled once production starts. Small orders ship in about a week.</p>}
           {err && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700 sm:col-span-2">{err}</p>}
           <fieldset className="sm:col-span-2"><legend className="label">Send my enquiry via</legend>

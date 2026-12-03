@@ -10,6 +10,7 @@ import RecentlyViewed from '../components/RecentlyViewed';
 import ProductShelf from '../components/ProductShelf';
 import CategoryTiles from '../components/CategoryTiles';
 import Marquee from '../components/Marquee';
+import Lookbook from '../components/Lookbook';
 import { useProducts } from '../lib/useProducts';
 import { isNew } from '../lib/shopFilter';
 import { useSeo } from '../lib/seo';
@@ -130,6 +131,8 @@ export default function Home() {
           ))}
         </ul>
       </section>
+
+      <Lookbook />
 
       <ProductShelf id="new-title" className={`${WRAP} py-16 sm:py-24`} kicker={newKicker} title={<TwoTone text={newTitle} />} linkTo="/shop?new=1" linkLabel="See all new" products={fresh} />
 

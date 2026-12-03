@@ -100,7 +100,7 @@ export default function Services() {
         <section className="sport-dark relative overflow-hidden" aria-labelledby="how-title">
           <div className={`${WRAP} py-16 sm:py-24`}>
             <Reveal><p className="kicker">How an order works</p><h2 id="how-title" className="display-md mt-4">Simple from the<br /><span className="text-brand-500">first message.</span></h2></Reveal>
-            <ol className="relative mt-14 grid gap-10 lg:grid-cols-4 lg:gap-6">
+            <ol className={`relative mt-14 grid gap-10 ${steps.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'} lg:gap-6`}>
               <motion.span aria-hidden initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: 1.4, ease }} className="absolute left-0 right-0 top-[1.55rem] hidden h-px origin-left bg-white/25 lg:block" />
               {steps.map((s, i) => (
                 <motion.li key={s.t + i} initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }} transition={{ duration: 0.8, delay: i * 0.12, ease }} className="relative">

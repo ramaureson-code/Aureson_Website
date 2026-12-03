@@ -7,6 +7,7 @@ import Header from './components/Header';
 import CartDrawer from './components/CartDrawer';
 import Footer from './components/Footer';
 import WhatsAppButton from './components/WhatsAppButton';
+import BackToTop from './components/BackToTop';
 import { ConfigNotice, RequireAdmin, RequireAuth, Spinner } from './components/ui';
 import { fetchSetting } from './lib/api';
 import Intro from './components/Intro';
@@ -143,6 +144,7 @@ export default function App() {
       </main>
       {!isAdmin && <Footer />}
       {!isAdmin && <WhatsAppButton />}
+      {!isAdmin && <BackToTop />}
     </div>
   );
 }

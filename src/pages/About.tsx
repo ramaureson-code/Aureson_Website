@@ -3,6 +3,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { PageHero } from '../components/ui';
+import Lookbook from '../components/Lookbook';
 import { lines } from '../components/Hero';
 import { Reveal, Tilt, fadeUp, stagger } from '../components/motion';
 import { useContent } from '../lib/content';
@@ -74,6 +75,7 @@ export default function About() {
           </Reveal>
         </section>
       )}
+      <Lookbook className="mt-10 sm:mt-16" />
       <section className="mt-6 bg-pearl-200 sm:mt-10" aria-labelledby="about-band">
         <Reveal className="container-x grid gap-8 py-16 sm:py-20 lg:grid-cols-2 lg:gap-24">
           <div><p className="micro-caps text-ink-600">From idea to apparel</p><h2 id="about-band" className="mt-7 font-display text-[1.9rem] font-medium leading-tight tracking-tight text-ink sm:text-[2.2rem]">{lines(c.bandTitle).map((l) => <span key={l} className="block">{l}</span>)}</h2></div>

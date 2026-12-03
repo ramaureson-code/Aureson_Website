@@ -79,6 +79,19 @@ export function SplitWords({ text, className, scroll = false }: { text: string; 
   );
 }
 
+/**
+ * Reveals what is inside with a wipe (from the top down, or the bottom up). The wrapper is what the browser watches for
+ * scrolling into view and is never clipped itself: a clipped-away element can report "not visible" on phones and never wake up.
+ */
+export function ClipReveal({ children, className, from = 'top' }: { children: ReactNode; className?: string; from?: 'top' | 'bottom' }) {
+  const hidden = from === 'top' ? 'inset(0 0 100% 0)' : 'inset(100% 0 0 0)';
+  return (
+    <motion.div className={className} initial="hidden" whileInView="show" viewport={{ once: true, margin: '-40px' }}>
+      <motion.div className="h-full w-full" variants={{ hidden: { clipPath: hidden }, show: { clipPath: 'inset(0% 0 0 0)', transition: { duration: 1.1, ease } } }}>{children}</motion.div>
+    </motion.div>
+  );
+}
+
 /** Image with a curtain-style reveal and slow zoom settle. */
 export function ImageReveal({ src, alt, className }: { src: string; alt: string; className?: string }) {
   return (

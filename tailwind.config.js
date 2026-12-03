@@ -28,6 +28,7 @@ export default {
         display: ['var(--ff-display)'],
         sans: ['var(--ff-sans)'],
         mono: ['var(--ff-mono)'],
+        impact: ['var(--ff-impact, var(--ff-display))'],
       },
       borderRadius: {
         '2xl': 'var(--rad-2xl)',

@@ -38,7 +38,7 @@ export function Tick({ value }: { value: number }) {
 /** Page header, as on the reference site: small red label, large tight headline, one muted sentence. */
 export function PageHero({ eyebrow, title, children }: { eyebrow?: string; title: string; children?: ReactNode }) {
   return (
-    <section className="relative pb-8 pt-12 sm:pb-10 sm:pt-[4.5rem]">
+    <section className="page-hero relative pb-8 pt-12 sm:pb-10 sm:pt-[4.5rem]">
       <div className="container-x">
         <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}>
           {eyebrow && <p className="kicker">{eyebrow}</p>}

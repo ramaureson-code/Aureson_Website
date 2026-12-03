@@ -103,7 +103,32 @@ Easing tokens: `--ease` `cubic-bezier(.22,1,.36,1)` for entrances, `--snap` `cub
 - Product cards use a fixed 4:5 frame (`aspect-[4/5]`), so the layout does not jump when a photo loads.
 - Product photos are shown with `object-cover`.
 
-## Studio theme (the default)
+## Sport theme (the default)
+
+The bold sportswear look. Tokens and overrides are in `src/sport.css` (loaded after `index.css` and before `app-ui.css`, so the admin layer keeps the last word). Switch with `VITE_SITE_THEME=sport|studio|pastel|bento` or `?theme=` on any address.
+
+| Thing | Value |
+|---|---|
+| Colours | ink `#0d0f12`, page `#f4f3ef`, sand `#ebe7de`, signal red `#e5232d` (`brand-500`), white. One accent only. |
+| Headlines | Barlow Condensed 800, uppercase, tight (`--ff-impact`, Tailwind `font-impact`). Applied to `h1`/`h2` and the `.display-*` classes. |
+| UI text | Sora for names, prices and labels (`--ff-display`), Inter for reading (`--ff-sans`). Body 16px, nothing under 12px. |
+| Buttons | 4px corners, uppercase 14px bold, a little lift on hover. `btn-primary` red, `btn-dark` black, `btn-ghost` outlined, `btn-frost` for dark sections, `btn-light` white. |
+| Cards and fields | white, 1px warm border, 8px corners; cards lift 5px and take a black border on hover. |
+
+**Sections.** A dark section is `class="sport-dark"` (text, buttons and fields flip automatically); a red band is `sport-red`; a sand band `sport-sand`. Headlines can be `outline-text` (outlined, transparent fill). The ticker is `<Marquee items=… />`.
+
+**Motion.** Page: smooth scrolling (Lenis), route curtain, scroll-progress bar. Home: hero text rises line by line, the hero photo and the outlined wordmark drift at different speeds as you scroll (`useScroll`), a rotating badge, photo wipes (`ClipReveal`), counters (`CountUp`), staggered cards. Everything respects reduced motion.
+
+**Pitfalls found while building it.**
+- `.outline-text` must use `-webkit-text-fill-color: transparent`, not `color: transparent`: the stroke uses `currentColor`, so a transparent colour makes the outline vanish.
+- Do not animate a clipped element that is also the one watched for scrolling into view (`whileInView` on an element whose own `clip-path` hides it never fires on phones). `ClipReveal` watches a wrapper and clips an inner element.
+- `.uppercase` is switched off globally by the pastel rules in `index.css`; the Sport theme turns it back on.
+- Rules for dark sections carry the `:root[data-theme="sport"]` prefix so they out-rank the theme's own `.btn`, `.field` and `.lead` rules.
+- Browsers report `innerText` after `text-transform`, so tests must compare labels case-insensitively.
+
+**Pages.** Home (hero, ticker, category tiles, featured products, custom and bulk band with the four steps, layered photos, numbers, new arrivals, services preview, reviews and Instagram when present, quick answers) and Services (`/services`: hero, six services, who we work with, how an order works, the facts buyers ask about). Both read their words and photos from Admin → Site content, and every figure on them comes from the client's own FAQ and About text. Inner pages use the dark `page-hero` band.
+
+## Studio theme (the earlier look)
 
 Matches the client's live site, https://aureson.netlify.app. Tokens are under `:root[data-theme="studio"]` at the end of `src/index.css`.
 
@@ -174,10 +199,10 @@ Two looks use the same pages, copy, routes and logic. Only tokens and surfaces c
 
 Choosing the look:
 
-- `VITE_THEME=pastel` or `VITE_THEME=bento` at build time (default `pastel`). Read in `src/lib/theme.ts`.
+- `VITE_SITE_THEME=sport|studio|pastel|bento` at build time (default `sport`). Read in `src/lib/theme.ts`.
 - `?theme=pastel` or `?theme=bento` in the URL overrides it for one visit, for review.
 
-Reverting to Fresh Pastel: set `VITE_THEME=pastel` and redeploy. To remove Bento completely, delete the Bento block (everything from the `BENTO THEME` comment to the end of the file). The Bento rules only match under `data-theme="bento"`, so they do nothing under Fresh Pastel.
+Reverting to Fresh Pastel: set `VITE_SITE_THEME=pastel` and redeploy. To remove Bento completely, delete the Bento block (everything from the `BENTO THEME` comment to the end of the file). The Bento rules only match under `data-theme="bento"`, so they do nothing under Fresh Pastel.
 
 Bento rules:
 

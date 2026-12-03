@@ -1,0 +1,160 @@
+/* ==========================================================================================================
+   SPORT: the bold sportswear look (default theme). Near-black and warm white, signal red, condensed uppercase
+   headlines, large photography and strong motion. Colours are "R G B" triplets so Tailwind's opacity modifiers work.
+   Loaded after index.css and before app-ui.css, so the admin layer (data-surface="admin") always has the last word.
+   ========================================================================================================== */
+:root[data-theme="sport"] {
+  --c-ink: 13 15 18; --c-ink-700: 26 29 34; --c-ink-600: 74 79 87; --c-ink-500: 107 113 122; --c-ink-400: 141 147 156;
+  --c-grey: 141 147 156;
+  --c-pearl: 244 243 239; --c-pearl-100: 236 235 230; --c-pearl-200: 225 223 216;
+  --c-cement-50: 250 250 248; --c-cement-100: 241 240 236; --c-cement-200: 232 230 224; --c-cement-300: 217 214 207; --c-cement-400: 185 181 172; --c-cement-500: 141 138 130;
+  --c-moon-50: 250 250 248; --c-moon-100: 241 240 236; --c-moon-200: 232 230 224; --c-moon-300: 217 214 207; --c-moon-400: 185 181 172; --c-moon-500: 141 138 130;
+  --c-brand-50: 255 241 241; --c-brand-100: 255 224 225; --c-brand-200: 255 194 196; --c-brand-300: 255 146 150; --c-brand-400: 245 92 98;
+  --c-brand-500: 229 35 45; --c-brand-600: 199 24 34; --c-brand-700: 163 18 27; --c-brand-800: 125 14 21; --c-brand-900: 90 10 15;
+  /* the pastel tints that older components use become warm neutrals, so nothing pastel leaks through */
+  --c-mint-50: 250 250 248; --c-mint-100: 241 240 236; --c-mint-200: 232 230 224; --c-mint-300: 217 214 207;
+  --c-peach-50: 250 250 248; --c-peach-100: 241 240 236; --c-peach-200: 232 230 224; --c-peach-300: 217 214 207;
+  --c-lilac-50: 250 250 248; --c-lilac-100: 241 240 236; --c-lilac-200: 232 230 224; --c-lilac-300: 217 214 207;
+  --c-sky-50: 250 250 248; --c-sky-100: 241 240 236; --c-sky-200: 232 230 224;
+  --c-butter-50: 250 250 248; --c-butter-100: 241 240 236; --c-butter-200: 232 230 224;
+  /* Sora for prices, names and UI; Inter for reading; Barlow Condensed only for big headlines (see --ff-impact) */
+  --ff-display: Sora, Inter, system-ui, sans-serif;
+  --ff-sans: Inter, system-ui, sans-serif;
+  --ff-impact: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
+  --rad-2xl: .5rem; --rad-3xl: .75rem;
+  --sh-lift: 0 26px 48px -26px rgba(13,15,18,.5); --sh-gloss: 0 1px 2px rgba(13,15,18,.1); --sh-red: 0 14px 30px -14px rgba(229,35,45,.65);
+  --red: #e5232d; --ink: #0d0f12; --ease: cubic-bezier(.22,1,.36,1);
+}
+/* the admin keeps a calm sans for its headings, whatever the storefront uses */
+[data-surface="admin"] { --ff-display: Inter, system-ui, sans-serif; --ff-impact: Inter, system-ui, sans-serif; }
+
+:root[data-theme="sport"], :root[data-theme="sport"] body { position: relative; }   /* relative: scroll-linked motion (the hero photo) measures from the page */
+:root[data-theme="sport"] body { background: #f4f3ef; font-size: 16px; color: #0d0f12; }
+:root[data-theme="sport"] body::before { display: none; }
+:root[data-theme="sport"] ::selection { background: #e5232d; color: #fff; }
+:root[data-theme="sport"] :focus-visible { outline: 2px solid #e5232d; outline-offset: 3px; }
+:root[data-theme="sport"] .container-x { max-width: 90rem; padding-inline: clamp(1rem, 5vw, 4.5rem); }
+:root[data-theme="sport"] .section { padding-block: clamp(3.5rem, 8vw, 6.5rem); }
+
+/* ---- headlines: condensed, uppercase, tight ---- */
+:root[data-theme="sport"] :is(h1, h2) { font-family: var(--ff-impact); font-weight: 800; text-transform: uppercase; letter-spacing: .005em; line-height: .98; }
+:root[data-theme="sport"] [data-surface="admin"] :is(h1, h2) { font-family: var(--ff-display); text-transform: none; letter-spacing: -.01em; line-height: 1.2; }
+:root[data-theme="sport"] .display-xl,
+:root[data-theme="sport"] .display-lg,
+:root[data-theme="sport"] .display-page,
+:root[data-theme="sport"] .display-md,
+:root[data-theme="sport"] .display-sm { font-family: var(--ff-impact); font-weight: 800; text-transform: uppercase; letter-spacing: .005em; line-height: .96; color: inherit; text-wrap: balance; }
+:root[data-theme="sport"] .display-xl { font-size: clamp(3.4rem, 9.5vw, 9rem); }
+:root[data-theme="sport"] .display-lg { font-size: clamp(3rem, 7vw, 6rem); }
+:root[data-theme="sport"] .display-page { font-size: clamp(3rem, 7vw, 6rem); }
+:root[data-theme="sport"] .display-md { font-size: clamp(2.5rem, 5vw, 4.4rem); }
+:root[data-theme="sport"] .display-sm { font-size: clamp(1.7rem, 2.6vw, 2.2rem); }
+:root[data-theme="sport"] .muted-line { color: rgb(var(--c-ink-400)); }
+:root[data-theme="sport"] .lead { font-size: 17px; line-height: 1.7; color: rgb(var(--c-ink-600)); }
+:root[data-theme="sport"] .kicker { gap: .65rem; font-size: 13px; font-weight: 700; letter-spacing: .2em; color: #e5232d; }
+:root[data-theme="sport"] .kicker::before { content: ""; width: 1.6rem; height: 2px; background: currentColor; }
+:root[data-theme="sport"] .kicker.kicker-dot::before { width: 1.6rem; height: 2px; border-radius: 0; }
+:root[data-theme="sport"] .kicker-ink { color: rgb(var(--c-ink)); }
+:root[data-theme="sport"] .uppercase { text-transform: uppercase; }   /* index.css switches the utility off for the pastel look */
+:root[data-theme="sport"] .eyebrow { font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: #e5232d; }
+:root[data-theme="sport"] .label { font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; color: rgb(var(--c-ink)); }
+:root[data-theme="sport"] .micro-caps { font-weight: 700; letter-spacing: .16em; }
+
+/* ---- buttons: square-cut, uppercase, a little lift ---- */
+:root[data-theme="sport"] .btn { border-radius: 4px; padding: 15px 26px; font-size: 14px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; border: 1px solid transparent; transition: transform .35s var(--ease), background-color .25s, color .25s, border-color .25s, box-shadow .35s var(--ease); }
+:root[data-theme="sport"] .btn::before, :root[data-theme="sport"] .btn::after { display: none; }
+:root[data-theme="sport"] .btn:active { transform: translateY(1px) scale(.985); }
+:root[data-theme="sport"] .btn-sm { padding: 11px 17px; font-size: 13px; }
+:root[data-theme="sport"] .btn-primary { background: #e5232d; color: #fff; box-shadow: none; }
+:root[data-theme="sport"] .btn-primary:hover:not(:disabled) { background: #c71822; transform: translateY(-2px); box-shadow: var(--sh-red); }
+:root[data-theme="sport"] .btn-dark { background: #0d0f12; color: #fff; box-shadow: none; }
+:root[data-theme="sport"] .btn-dark:hover:not(:disabled) { background: #26292f; transform: translateY(-2px); }
+:root[data-theme="sport"] .btn-ghost { background: transparent; color: #0d0f12; border: 1.5px solid #0d0f12; box-shadow: none; }
+:root[data-theme="sport"] .btn-ghost:hover:not(:disabled) { background: #0d0f12; color: #fff; transform: translateY(-2px); }
+:root[data-theme="sport"] .btn-frost { background: rgba(255,255,255,.1); color: #fff; border: 1.5px solid rgba(255,255,255,.55) !important; }
+:root[data-theme="sport"] .btn-frost:hover:not(:disabled) { background: #fff; color: #0d0f12; }
+:root[data-theme="sport"] .btn-light { background: #fff; color: #0d0f12; }
+:root[data-theme="sport"] .btn-light:hover:not(:disabled) { background: #f4f3ef; transform: translateY(-2px); }
+:root[data-theme="sport"] .btn:disabled { opacity: .55; }
+:root[data-theme="sport"] .arrow-link { font-weight: 700; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: inherit; border-bottom: 2px solid #e5232d; }
+:root[data-theme="sport"] .arrow-link:hover { color: #e5232d; }
+
+/* ---- surfaces ---- */
+:root[data-theme="sport"] .glass,
+:root[data-theme="sport"] .gloss-card { background: #fff; border: 1px solid #e4e1da; border-radius: 8px; box-shadow: none; }
+:root[data-theme="sport"] .gloss-card { transition: transform .45s var(--ease), box-shadow .45s var(--ease), border-color .3s; }
+:root[data-theme="sport"] .gloss-card:hover { transform: translateY(-5px); box-shadow: var(--sh-lift); border-color: #0d0f12; }
+:root[data-theme="sport"] .glass-dark { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); }
+:root[data-theme="sport"] .hairline { border-color: #e1ded6; }
+:root[data-theme="sport"] .chip.bg-ink { background: #0d0f12; color: #fff; }
+:root[data-theme="sport"] .chip { border-radius: 3px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; font-size: 12px; }
+:root[data-theme="sport"] .skeleton { background: linear-gradient(100deg, #e8e6e0 30%, #f1f0ec 50%, #e8e6e0 70%); background-size: 200% 100%; border-radius: 8px; }
+:root[data-theme="sport"] .tag-box { border-color: #cfcbc3; border-radius: 3px; }
+:root[data-theme="sport"] .field { background: #fff; border: 1.5px solid #d4d0c8; border-radius: 6px; box-shadow: none; padding: 13px 15px; font-size: 16px; }
+:root[data-theme="sport"] .field:hover { border-color: #8d939c; }
+:root[data-theme="sport"] .field:focus { background: #fff; border-color: #0d0f12; box-shadow: 0 0 0 4px rgba(229,35,45,.14); transform: none; }
+:root[data-theme="sport"] .link-u::after { height: 2px; background: #e5232d; }
+:root[data-theme="sport"] .announce { background: #e5232d; color: #fff; }
+:root[data-theme="sport"] .announce a:hover { color: #fff; text-decoration: underline; }
+:root[data-theme="sport"] .metal { background: #0d0f12; }
+
+/* ---- header ---- */
+:root[data-theme="sport"] .site-header { background: rgba(255,255,255,.9); -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%); border-color: #e1ded6; }
+:root[data-theme="sport"] .site-header .nav-link { text-transform: uppercase; font-weight: 700; letter-spacing: .09em; font-size: 13.5px; }
+:root[data-theme="sport"] .site-header .nav-link::after { height: 2px; }
+
+/* ---- page heroes on inner pages: a dark band ---- */
+:root[data-theme="sport"] .page-hero { background: #0d0f12; color: #fff; padding-top: clamp(3rem, 6vw, 5rem); padding-bottom: clamp(2.5rem, 5vw, 4rem); position: relative; overflow: hidden; }
+:root[data-theme="sport"] .page-hero::after { content: ""; position: absolute; right: -8%; top: -40%; width: 46vw; height: 46vw; max-width: 40rem; max-height: 40rem; border-radius: 50%; background: radial-gradient(closest-side, rgba(229,35,45,.34), transparent 70%); pointer-events: none; }
+:root[data-theme="sport"] .page-hero .lead { color: rgba(255,255,255,.72); }
+:root[data-theme="sport"] .page-hero .display-page { color: #fff; }
+
+/* ---- building blocks for the new sections ---- */
+.sport-dark { background: #0d0f12; color: #fff; }
+:root[data-theme="sport"] .sport-dark .lead, :root[data-theme="sport"] .sport-dark .text-ink-600 { color: rgba(255,255,255,.74); }
+:root[data-theme="sport"] .sport-dark .muted-line { color: rgba(255,255,255,.45); }
+:root[data-theme="sport"] .sport-dark .btn-ghost { color: #fff; border-color: rgba(255,255,255,.5); }
+:root[data-theme="sport"] .sport-dark .btn-ghost:hover:not(:disabled) { background: #fff; color: #0d0f12; }
+:root[data-theme="sport"] .sport-dark .arrow-link { color: #fff; }
+:root[data-theme="sport"] .sport-dark .arrow-link:hover { color: #ff6a72; }
+.sport-red { background: #e5232d; color: #fff; }
+.sport-sand { background: #ebe7de; }
+
+.outline-text { -webkit-text-fill-color: transparent; -webkit-text-stroke: 2px currentColor; }
+.outline-text-thin { -webkit-text-fill-color: transparent; -webkit-text-stroke: 1.2px currentColor; }
+.hero-glow { background: radial-gradient(closest-side, rgba(229,35,45,.5), rgba(229,35,45,0) 72%); }
+.photo-fade-l { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 22%); mask-image: linear-gradient(to right, transparent 0, #000 22%); }
+.photo-fade-b { -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%); mask-image: linear-gradient(to bottom, #000 72%, transparent 100%); }
+
+/* scrolling ticker */
+@keyframes sport-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.marquee-track { display: flex; width: max-content; animation: sport-marquee 38s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+@keyframes sport-spin { to { transform: rotate(360deg); } }
+.spin-slow { animation: sport-spin 22s linear infinite; }
+@keyframes sport-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.float-y { animation: sport-float 6s ease-in-out infinite; }
+@keyframes sport-pulse-ring { 0% { transform: scale(.9); opacity: .7; } 100% { transform: scale(1.8); opacity: 0; } }
+.pulse-ring::before { content: ""; position: absolute; inset: 0; border-radius: 9999px; background: currentColor; animation: sport-pulse-ring 2.2s ease-out infinite; }
+@keyframes sport-shimmer { to { background-position: -200% 0; } }
+:root[data-theme="sport"] .skeleton { animation: sport-shimmer 1.6s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track, .spin-slow, .float-y, .pulse-ring::before, :root[data-theme="sport"] .skeleton { animation: none; }
+}
+
+/* inside a dark section the usual text and button tones flip, so shared components (newsletter form, cards) just work */
+:root[data-theme="sport"] .sport-dark .text-ink { color: #fff; }
+:root[data-theme="sport"] .sport-dark .text-ink-700 { color: rgba(255,255,255,.88); }
+:root[data-theme="sport"] .sport-dark .text-ink-500, :root[data-theme="sport"] .sport-dark .text-ink-400 { color: rgba(255,255,255,.62); }
+:root[data-theme="sport"] .sport-dark .text-emerald-700 { color: #6ee7a0; }
+:root[data-theme="sport"] .sport-dark .text-brand-700 { color: #ff8a90; }
+:root[data-theme="sport"] .sport-dark .hairline { border-color: rgba(255,255,255,.14); }
+:root[data-theme="sport"] .sport-dark .btn-dark { background: #e5232d; color: #fff; }
+:root[data-theme="sport"] .sport-dark .btn-dark:hover:not(:disabled) { background: #ff3b45; }
+:root[data-theme="sport"] .sport-dark .field { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.3); color: #fff; }
+:root[data-theme="sport"] .sport-dark .field:hover { border-color: rgba(255,255,255,.6); }
+:root[data-theme="sport"] .sport-dark .field::placeholder { color: rgba(255,255,255,.55); }
+:root[data-theme="sport"] .sport-dark .field:focus { background: rgba(255,255,255,.14); border-color: #fff; box-shadow: 0 0 0 4px rgba(229,35,45,.3); }
+/* the ticker needs no fade at its ends */
+:root[data-theme="sport"] .marquee { -webkit-mask-image: none; mask-image: none; }

@@ -427,7 +427,7 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
 /* =====================================================================
    STUDIO THEME (the default): matches the client's reference site aureson.netlify.app.
    Active only under <html data-theme="studio">. Manrope (headings) + DM Sans (text), warm off-white #f7f7f3,
-   ink #252a29, brick red #b33d40, flat surfaces with hairline borders, 5px buttons. Set VITE_THEME=pastel to go
+   ink #252a29, brick red #b33d40, flat surfaces with hairline borders, 5px buttons. Set VITE_SITE_THEME=pastel to go
    back to the first version's look.
    ===================================================================== */
 :root[data-theme="studio"] {

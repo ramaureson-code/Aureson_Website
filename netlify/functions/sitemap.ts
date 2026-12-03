@@ -2,7 +2,7 @@ import type { Handler } from '@netlify/functions';
 import { adminClient } from './_lib';
 import { esc, siteUrl } from './_mail';
 
-const STATIC = ['/', '/shop', '/custom-tshirts', '/bulk-enquiry', '/reviews', '/about', '/faq', '/contact', '/shipping-policy', '/returns-policy', '/privacy-policy', '/terms'];
+const STATIC = ['/', '/shop', '/services', '/custom-tshirts', '/bulk-enquiry', '/reviews', '/about', '/faq', '/contact', '/shipping-policy', '/returns-policy', '/privacy-policy', '/terms'];
 
 /** Served at /sitemap.xml (netlify.toml redirect). Active products and categories, cached for an hour. */
 export const handler: Handler = async () => {

@@ -104,9 +104,9 @@ export const FIELDS: Field[] = [
   { key: 'contact_address', group: 'Brand & contact', type: 'text', label: 'Address', default: 'Tiruppur, Tamil Nadu, India' },
   { key: 'footer_blurb', group: 'Brand & contact', type: 'textarea', label: 'Footer description', default: "Quality knitted garments from Tiruppur, India's knitwear capital. Custom, bulk and ready-stock apparel since 2022." },
   // Home
-  { key: 'hero_kicker', group: 'Home', type: 'text', label: 'Hero small label (above the headline)', default: 'Made in Tiruppur. Made for you.' },
-  { key: 'hero_title', group: 'Home', type: 'textarea', label: 'Hero headline (each line on its own line)', default: 'Your vision.\nOur craftsmanship.' },
-  { key: 'hero_sub', group: 'Home', type: 'textarea', label: 'Hero sentence', default: 'Thoughtfully made apparel. Personalised for your brand, your team, and your everyday.' },
+  { key: 'hero_kicker', group: 'Home', type: 'text', label: 'Hero small label (above the headline)', default: 'Made in Tiruppur' },
+  { key: 'hero_title', group: 'Home', type: 'textarea', label: 'Hero headline (each line on its own line)', default: 'Be sportive.\nWear it\nyour way.' },
+  { key: 'hero_sub', group: 'Home', type: 'textarea', label: 'Hero sentence', default: 'Custom and bulk T-shirts, polos, gym wear and hoodies, cut and stitched in the knitwear capital of India.' },
   { key: 'hero_image', group: 'Home', type: 'image', label: 'Hero photo (portrait, a model wearing your product works best)', default: '/images/hero.webp', hint: 'Portrait photo, at least 1400 px wide.' },
   { key: 'hero_note', group: 'Home', type: 'text', label: 'Hero photo caption', default: 'Every thread, a possibility.' },
   { key: 'home_edit_title', group: 'Home', type: 'textarea', label: '"The Aureson edit" headline (two lines)', default: 'Good clothing.\nGreat possibilities.' },

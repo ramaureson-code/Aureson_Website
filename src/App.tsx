@@ -19,6 +19,7 @@ import { useState } from 'react';
 
 import Home from './pages/Home';
 const Shop = lazy(() => import('./pages/Shop'));
+const Services = lazy(() => import('./pages/Services'));
 const ProductDetail = lazy(() => import('./pages/ProductDetail'));
 const CustomTshirts = lazy(() => import('./pages/CustomTshirts'));
 const BulkEnquiry = lazy(() => import('./pages/BulkEnquiry'));
@@ -106,6 +107,7 @@ export default function App() {
             <Suspense fallback={<Spinner />}>
               <Routes location={location}>
                 <Route path="/" element={<Home />} />
+                <Route path="/services" element={<Services />} />
                 <Route path="/shop" element={<Shop />} />
                 <Route path="/shop/:category" element={<Shop />} />
                 <Route path="/product/:slug" element={<ProductDetail />} />

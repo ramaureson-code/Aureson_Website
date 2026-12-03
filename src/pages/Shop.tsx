@@ -126,7 +126,7 @@ export default function Shop() {
   return (
     <>
       <PageHero eyebrow="The Aureson collection" title={title}>{sub}</PageHero>
-      <div className="container-x pb-10">
+      <div className="container-x pb-10 pt-10 sm:pt-14">
         {n === 0 && fresh.length > 0 && <div className="mb-10"><ProductRail products={fresh} eyebrow="Just in" title="New Arrivals" action={<button className="btn btn-ghost btn-sm" onClick={() => set({ newOnly: true })}>See all</button>} /></div>}
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">

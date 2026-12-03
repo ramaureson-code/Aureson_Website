@@ -1,6 +1,6 @@
 # Aureson Apparels — storefront, admin & payments
 
-React + TypeScript + Vite + Tailwind CSS + Framer Motion + Lenis (smooth scroll), with Supabase (auth, database, storage) and Razorpay payments through Netlify Functions. The look follows the client's own site, https://aureson.netlify.app (the **Studio** theme, the default): Manrope and DM Sans type, a warm off-white page, brick red `#b33d40`, flat hairline surfaces, a sage-grey hero beside a portrait photo, and the logo with its "Be sportive" line. The first version's Fresh Pastel and Bento looks are still there: set `VITE_THEME=pastel` or `bento`, or add `?theme=pastel` to any address to preview one.
+React + TypeScript + Vite + Tailwind CSS + Framer Motion + Lenis (smooth scroll), with Supabase (auth, database, storage) and Razorpay payments through Netlify Functions. The look is the **Sport** theme (the default): bold sportswear, near-black and warm white with signal red `#e5232d`, condensed uppercase headlines, large photography and strong but smooth motion, with the logo and its "Be sportive" line. The earlier looks are still there: set `VITE_SITE_THEME=studio`, `pastel` or `bento`, or add `?theme=pastel` to any address to preview one. The Services page (`/services`) is part of the main menu.
 
 > **Read this first — what is and isn't verified** (full list at the bottom)
 > `npm install`, `npm run typecheck`, `npm test` and `npm run build` pass. Every SQL migration runs in the database tests on a real Postgres (PGlite) with a Supabase stand-in. **Not yet done:** running against a real Supabase project, Netlify site, Razorpay account or Resend domain, and testing in a browser. Work through `TESTING.md` for that. How the backend fits together is in **`BACKEND.md`**.
@@ -101,7 +101,7 @@ Environment variables (names only, set the values in Netlify → Site settings �
 | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | browser | no (public by design) |
 | `VITE_RAZORPAY_KEY_ID` | browser (fallback only) | no |
 | `VITE_WHATSAPP_NUMBER` (default `918870972097`), `VITE_INDIAMART_URL` (optional), `VITE_SITE_URL` | browser | no |
-| `VITE_THEME` (`studio` default, matches aureson.netlify.app; or `pastel`, `bento`) | browser | no |
+| `VITE_SITE_THEME` (`sport` default, the bold sportswear look; or `studio`, `pastel`, `bento`). Renamed from `VITE_THEME`: an old `VITE_THEME` value in Netlify is ignored and can be deleted | browser | no |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | functions only | **yes** |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | functions only | **yes** |
 | `NEWSLETTER_SECRET` (required: signs confirm and unsubscribe links) | functions only | **yes** |

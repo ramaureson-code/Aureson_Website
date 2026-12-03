@@ -1,175 +1,162 @@
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Building2, Dumbbell, Layers, Package, PenTool, Scissors, Shirt, Store, Trophy } from 'lucide-react';
+import { motion, useScroll, useTransform } from 'framer-motion';
+import { ArrowUpRight, Building2, ChevronDown, Dumbbell, Scissors, Shirt, Store, Trophy } from 'lucide-react';
 import { BannerCarousel, ReviewsMarquee, VideoCarousel } from '../components/Carousels';
-import { Item, Reveal, Stagger } from '../components/motion';
+import { ClipReveal, CountUp, Item, Reveal, Stagger } from '../components/motion';
 import { useContent, useContentList } from '../lib/content';
 import InstagramFeed from '../components/InstagramFeed';
 import RecentlyViewed from '../components/RecentlyViewed';
-import { useSeo } from '../lib/seo';
-import Hero, { lines } from '../components/Hero';
 import ProductShelf from '../components/ProductShelf';
+import CategoryTiles from '../components/CategoryTiles';
+import Marquee from '../components/Marquee';
 import { useProducts } from '../lib/useProducts';
 import { isNew } from '../lib/shopFilter';
+import { useSeo } from '../lib/seo';
+import Hero, { lines } from '../components/Hero';
 
-export const WRAP = 'mx-auto w-full max-w-[90rem] px-4 sm:px-8 lg:px-[5.375rem]';
-const FEATURES = [[Scissors, 'Quality knitted garments'], [PenTool, 'Printing & embroidery'], [Layers, 'Custom orders from 30 pieces'], [Package, 'Delivering across India']] as const;
-const TAGS = ['Corporate & teams', 'Schools & events', 'Brands & resellers'];
+export const WRAP = 'mx-auto w-full max-w-[90rem] px-4 sm:px-8 lg:px-14';
+const TICKER = ['Custom printing', 'Embroidery', 'Bulk orders from 30 pcs', 'Made in Tiruppur', 'Delivery across India', 'Tees', 'Polos', 'Hoodies', 'Shorts'];
+const STATS: { to?: number; text?: string; label: string }[] = [
+  { to: 30, label: 'pieces is all it takes to start a custom order' },
+  { to: 50, label: 'percent advance to start production' },
+  { text: '2022', label: 'founded in Tiruppur, Tamil Nadu' },
+  { text: 'India', label: 'wide delivery, to your door' },
+];
 /** One icon per service, by position (the names and descriptions are editable in Admin). */
 const SERVICE_ICONS = [Shirt, Scissors, Building2, Trophy, Dumbbell, Store];
 /** Steps saved by the first Admin editor used { title, text }; both shapes are read. */
 const step = (x: unknown) => { const o = (x ?? {}) as Record<string, unknown>; return { t: String(o.t ?? o.title ?? ''), d: String(o.d ?? o.text ?? '') }; };
 
-/** Two-line headline, second line in a quieter grey, as on the reference site. */
-function TwoTone({ text, className = 'display-md' }: { text: string; className?: string }) {
+/** Headline split over lines; every line after the first is a quieter tone (red on dark, grey on light). */
+export function TwoTone({ text, dark = false, className = 'display-md' }: { text: string; dark?: boolean; className?: string }) {
   const [a, ...rest] = lines(text);
-  return <span className={className}><span className="block">{a}</span>{rest.length > 0 && <span className="block text-ink-500">{rest.join(' ')}</span>}</span>;
+  return <span className={className}><span className="block">{a}</span>{rest.length > 0 && <span className={`block ${dark ? 'text-brand-500' : 'text-ink-400'}`}>{rest.join(' ')}</span>}</span>;
 }
 
-/** Home, laid out like aureson.netlify.app. Every headline, sentence and photo is editable in Admin -> Site content -> Home. */
+/** Two photos that drift at different speeds as you scroll, so the pair feels layered. */
+function EditCollage({ a, b }: { a: string; b: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
+  const y1 = useTransform(scrollYProgress, [0, 1], ['5%', '-5%']);
+  const y2 = useTransform(scrollYProgress, [0, 1], ['14%', '-14%']);
+  return (
+    <div ref={ref} className="relative mx-auto aspect-[4/5] w-full max-w-[34rem] pb-10">
+      <motion.div style={{ y: y1 }} className="absolute inset-0 right-[16%] overflow-hidden rounded-md">
+        <ClipReveal className="h-full w-full"><img src={a} alt="Aureson polo T-shirt, worn" loading="lazy" className="h-full w-full object-cover" /></ClipReveal>
+      </motion.div>
+      <motion.div style={{ y: y2 }} className="absolute -bottom-4 right-0 aspect-[3/4] w-[42%] overflow-hidden rounded-md border-[6px] border-pearl shadow-lift">
+        <img src={b} alt="Close-up of the collar and fabric" loading="lazy" className="h-full w-full object-cover" />
+      </motion.div>
+      <span aria-hidden className="absolute -left-2 top-6 rotate-[-90deg] origin-top-left font-impact text-[13px] font-bold uppercase tracking-[.4em] text-ink-500 sm:-left-6">The Aureson edit</span>
+    </div>
+  );
+}
+
+/** Home. Every headline, sentence and photo is editable in Admin -> Site content -> Home. */
 export default function Home() {
   useSeo({});
   const editTitle = useContent('home_edit_title'); const editImg = useContent('home_edit_image'); const editImg2 = useContent('home_edit_image2');
   const brandTitle = useContent('home_brand_title'); const brandText = useContent('home_brand_text'); const brandImg = useContent('home_brand_image');
   const steps = useContentList<unknown>('home_steps').map(step).filter((s) => s.t).slice(0, 4);
-  const storyTitle = useContent('home_story_title'); const storyText = useContent('home_story_text');
   const servicesTitle = useContent('home_services_title'); const servicesText = useContent('home_services_text');
-  const services = useContentList<unknown>('home_services').map(step).filter((s) => s.t).slice(0, 9);
+  const services = useContentList<unknown>('home_services').map(step).filter((s) => s.t).slice(0, 6);
   const featuredKicker = useContent('home_featured_kicker'); const featuredTitle = useContent('home_featured_title');
   const newKicker = useContent('home_new_kicker'); const newTitle = useContent('home_new_title');
+  const faq = useContentList<{ q: string; a: string }>('faq_items').slice(0, 5);
   const products = useProducts();
   const featured = (products ?? []).filter((p) => p.is_featured).slice(0, 8);
   const fresh = (products ?? []).filter((p) => isNew(p)).slice(0, 8);
-  const audience = useContent('home_services_audience').split(',').map((s) => s.trim()).filter(Boolean);
+
   return (
     <>
       <Hero />
+      <Marquee items={TICKER} className="sport-red py-3.5 font-impact text-[1.35rem] font-bold uppercase tracking-[.12em]" />
 
-      {/* feature strip */}
-      <section aria-label="Why Aureson" className="border-b hairline">
-        <ul className={`${WRAP} grid grid-cols-2 gap-y-4 py-5 lg:grid-cols-4 lg:py-6`}>
-          {FEATURES.map(([Icon, label], i) => (
-            <li key={label} className={`flex items-center gap-3 text-[14px] text-ink-600 lg:justify-center ${i > 0 ? 'lg:border-l lg:border-cement-300' : ''}`}><Icon size={15} strokeWidth={1.5} className="shrink-0 text-ink-500" aria-hidden />{label}</li>
-          ))}
-        </ul>
-      </section>
-
-      {/* the Aureson edit */}
-      <section className={`${WRAP} py-16 sm:py-24`} aria-labelledby="edit-title">
-        <Reveal className="grid items-end gap-6 lg:grid-cols-[1fr_auto_auto] lg:gap-16">
-          <div><p className="kicker">The Aureson edit</p><h2 id="edit-title" className="mt-4"><TwoTone text={editTitle} /></h2></div>
-          <p className="text-[15px] leading-relaxed text-ink-600">Discover the everyday essential.<br />Make it unmistakably yours.</p>
-          <Link to="/shop" className="arrow-link self-end justify-self-start lg:justify-self-end">Explore the collection <ArrowUpRight size={15} /></Link>
-        </Reveal>
-        <Stagger className="mt-10 grid gap-5 lg:grid-cols-[1.25fr_1fr]" gap={0.1}>
-          <Item>
-            <Link to="/shop?cat=polos" className="group photo-zoom relative block aspect-[4/5] overflow-hidden rounded-lg bg-cement-400 sm:aspect-[6/5] lg:aspect-auto lg:h-[36.25rem]">
-              <img src={editImg} alt="Aureson Polo T-shirt" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top" />
-              <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-ink/55 via-ink/5 to-transparent" />
-              <span className="absolute bottom-7 left-7 right-20 text-white">
-                <span className="kicker block !text-white/85 !text-[12px]">The everyday essential</span>
-                <span className="mt-2 block font-display text-[2.1rem] font-medium leading-tight tracking-tight">Polo, perfected.</span>
-                <span className="mt-3 inline-flex items-center gap-3 text-[14px] font-medium">Explore Polo T-shirts <ArrowUpRight size={14} /></span>
-              </span>
-              <span aria-hidden className="absolute bottom-7 right-7 grid h-10 w-10 place-items-center rounded-full border border-white/50 bg-white/10 text-white backdrop-blur-sm transition-transform group-hover:-translate-y-0.5"><ArrowUpRight size={16} /></span>
-            </Link>
-          </Item>
-          <div className="grid gap-5 lg:grid-rows-[1fr_auto]">
-            <Item>
-              <Link to="/custom-tshirts" className="group photo-zoom relative block aspect-[4/3] overflow-hidden rounded-lg bg-cement-400 lg:aspect-auto lg:h-[24.75rem]">
-                <img src={editImg2} alt="Close-up of an Aureson Polo collar and knitted fabric" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-                <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-ink/45 to-transparent" />
-                <span className="absolute bottom-7 left-7 right-7 text-white">
-                  <span className="kicker block !text-white/85 !text-[12px]">Details that make a difference</span>
-                  <span className="mt-2 block font-display text-[1.75rem] font-medium leading-tight tracking-tight">Made for your brand.</span>
-                  <span className="mt-3 inline-flex items-center gap-3 text-[14px] font-medium">Customise with us <ArrowUpRight size={14} /></span>
-                </span>
-              </Link>
-            </Item>
-            <Item>
-              <Link to="/custom-tshirts" className="group relative block rounded-lg bg-cement-200 p-7 transition-colors hover:bg-pearl-200">
-                <span className="micro-caps block text-ink-500">From fabric to finish</span>
-                <span className="mt-4 block max-w-xs font-display text-[1.375rem] font-normal leading-snug tracking-tight text-ink-700">Your colours. Your logo.<br />Your kind of apparel.</span>
-                <ArrowUpRight size={16} className="absolute bottom-7 right-7 text-ink-600 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
-              </Link>
-            </Item>
-          </div>
-        </Stagger>
-      </section>
+      <CategoryTiles className={`${WRAP} py-16 sm:py-24`} />
 
       {/* products: featured and new arrivals (each hides itself when empty) */}
-      <ProductShelf id="featured-title" className={`${WRAP} pb-16 sm:pb-20`} kicker={featuredKicker} title={<TwoTone text={featuredTitle} />} linkTo="/shop" linkLabel="Shop all" products={featured} />
-      <ProductShelf id="new-title" className={`${WRAP} pb-16 sm:pb-20`} kicker={newKicker} title={<TwoTone text={newTitle} />} linkTo="/shop?new=1" linkLabel="See all new" products={fresh} />
+      <ProductShelf id="featured-title" className={`${WRAP} pb-16 sm:pb-24`} kicker={featuredKicker} title={<TwoTone text={featuredTitle} />} linkTo="/shop" linkLabel="Shop all" products={featured} />
 
-      {/* custom apparel */}
-      <section className="mx-auto w-full max-w-[90rem] lg:px-[1.375rem]" aria-labelledby="brand-title">
-        <div className="grid overflow-hidden lg:grid-cols-2 lg:rounded-sm">
-          <Reveal className="bg-cement-200 px-6 py-14 sm:px-10 lg:px-[5.25rem] lg:py-20">
-            <p className="micro-caps text-ink-600">Custom apparel, without the compromise</p>
-            <h2 id="brand-title" className="display-lg mt-6">{lines(brandTitle).map((l) => <span key={l} className="block">{l}</span>)}</h2>
-            <p className="mt-6 max-w-sm text-[15px] leading-[1.85] text-ink-600">{brandText}</p>
-            <ul className="mt-6 flex flex-wrap gap-2">{TAGS.map((t) => <li key={t} className="tag-box">{t}</li>)}</ul>
-            <Link to="/custom-tshirts" className="btn btn-primary mt-8 gap-8">Let&apos;s create something <ArrowUpRight size={16} /></Link>
-            <p className="mt-4 text-[13px] text-ink-500">Minimum custom order: 30 pieces</p>
-          </Reveal>
-          <div className="photo-zoom relative min-h-[24rem] bg-cement-400 lg:min-h-0">
-            <img src={brandImg} alt="Aureson Polo T-shirt ready for customization" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top" />
-            <div className="frost absolute bottom-6 left-6 right-6 flex items-center gap-5 px-5 py-5 lg:bottom-8 lg:left-8 lg:right-8">
-              <Scissors size={18} strokeWidth={1.5} className="shrink-0 text-ink-700" aria-hidden />
-              <span className="text-[14px] leading-snug text-ink-700"><span className="block text-[13px] text-ink-600">From your idea</span>to your everyday.</span>
+      {/* custom and bulk: dark, with the process */}
+      <section className="sport-dark relative overflow-hidden" aria-labelledby="brand-title">
+        <div aria-hidden className="hero-glow absolute -right-40 top-10 h-[36rem] w-[36rem] opacity-70" />
+        <div className={`${WRAP} relative grid gap-12 py-16 sm:py-24 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:gap-20`}>
+          <div>
+            <p className="kicker">Custom &amp; bulk orders</p>
+            <h2 id="brand-title" className="mt-5"><TwoTone text={brandTitle} dark className="display-lg" /></h2>
+            <p className="lead mt-6 max-w-xl">{brandText}</p>
+            <ol className="mt-10 border-t border-white/15">
+              {steps.map((s, i) => (
+                <motion.li key={s.t + i} initial={{ opacity: 0, x: -24 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, margin: '-40px' }} transition={{ duration: 0.7, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                  className="group grid grid-cols-[3.2rem_1fr] items-baseline gap-4 border-b border-white/15 py-5 transition-colors hover:bg-white/[.04]">
+                  <span className="font-impact text-[2.2rem] font-extrabold leading-none text-brand-500">{String(i + 1).padStart(2, '0')}</span>
+                  <span><span className="block font-display text-[1.1rem] font-bold">{s.t}</span><span className="mt-1 block text-[15px] leading-relaxed text-white/65">{s.d}</span></span>
+                </motion.li>
+              ))}
+            </ol>
+            <div className="mt-9 flex flex-wrap gap-3">
+              <Link to="/custom-tshirts" className="btn btn-primary gap-6">Design a custom tee <ArrowUpRight size={16} /></Link>
+              <Link to="/bulk-enquiry" className="btn btn-frost gap-6">Request a bulk quote <ArrowUpRight size={16} /></Link>
             </div>
+          </div>
+          <div className="relative mx-auto aspect-[4/5] w-full max-w-[32rem] overflow-hidden rounded-md lg:max-w-none">
+            <ClipReveal from="bottom" className="h-full w-full"><img src={brandImg} alt="Model wearing a custom Aureson polo" loading="lazy" className="h-full w-full object-cover object-top" /></ClipReveal>
+            <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent" />
+            <span className="absolute bottom-5 left-5 rounded bg-brand-500 px-4 py-2.5 font-impact text-[1.25rem] font-bold uppercase tracking-wider">From 30 pieces</span>
           </div>
         </div>
       </section>
 
-      {/* what we do: the services section */}
-      {services.length > 0 && (
-        <section id="services" className={`${WRAP} scroll-mt-28 pb-4 pt-16 sm:pt-24`} aria-labelledby="services-title">
-          <Reveal className="grid items-end gap-6 lg:grid-cols-[1fr_auto_auto] lg:gap-16">
-            <div><p className="kicker">What we do</p><h2 id="services-title" className="mt-4"><TwoTone text={servicesTitle} /></h2></div>
-            <p className="max-w-xs text-[15px] leading-relaxed text-ink-600">{servicesText}</p>
-            <Link to="/bulk-enquiry" className="arrow-link self-end justify-self-start lg:justify-self-end">Request a bulk quote <ArrowUpRight size={15} /></Link>
-          </Reveal>
-          <Stagger className="mt-12 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-y-14" gap={0.07}>
-            {services.map((s, i) => {
-              const Icon = SERVICE_ICONS[i % SERVICE_ICONS.length];
-              return (
-                <Item key={s.t + i}>
-                  <article className="border-t hairline pt-7">
-                    <Icon size={22} strokeWidth={1.5} className="text-brand-500" aria-hidden />
-                    <h3 className="mt-6 font-display text-[1.1rem] font-semibold tracking-tight text-ink">{s.t}</h3>
-                    <p className="mt-3 max-w-xs text-[14px] leading-[1.85] text-ink-500">{s.d}</p>
-                  </article>
-                </Item>
-              );
-            })}
-          </Stagger>
-          {audience.length > 0 && (
-            <Reveal className="mt-12 flex flex-wrap items-center gap-2 text-[14px] text-ink-500">
-              <span className="mr-2">We work with</span>
-              {audience.map((a) => <span key={a} className="tag-box">{a}</span>)}
-            </Reveal>
-          )}
-        </section>
-      )}
+      {/* the edit: layered photos */}
+      <section className={`${WRAP} grid items-center gap-14 py-16 sm:py-28 lg:grid-cols-2 lg:gap-24`} aria-labelledby="edit-title">
+        <EditCollage a={editImg} b={editImg2} />
+        <Reveal>
+          <p className="kicker">Made in Tiruppur</p>
+          <h2 id="edit-title" className="mt-5"><TwoTone text={editTitle} className="display-lg" /></h2>
+          <p className="lead mt-6 max-w-md">Knitwear is what Tiruppur does best. Aureson turns it into everyday apparel you will want to wear, and into custom pieces your team will be proud of.</p>
+          <Link to="/shop" className="arrow-link mt-8">Explore the collection <ArrowUpRight size={15} /></Link>
+        </Reveal>
+      </section>
 
-      {/* made personal, made simple */}
-      {steps.length > 0 && (
-        <section className={`${WRAP} py-16 sm:py-24`} aria-labelledby="process-title">
-          <Reveal className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div><p className="kicker">Your idea. Our expertise.</p><h2 id="process-title" className="display-md mt-4"><span className="block">Made personal.</span><span className="block">Made simple.</span></h2></div>
-            <p className="text-[15px] leading-relaxed text-ink-600 lg:text-right">A thoughtful process.<br />A result that feels like you.</p>
-          </Reveal>
-          <Stagger className={`mt-12 grid gap-10 sm:grid-cols-2 ${steps.length >= 3 ? 'lg:grid-cols-3' : ''} lg:gap-14`} gap={0.1}>
-            {steps.map((s, i) => (
-              <Item key={s.t + i}>
-                <div className="border-t hairline pt-8">
-                  <p className="text-[14px] font-medium text-brand-500">{String(i + 1).padStart(2, '0')}</p>
-                  <h3 className="mt-6 font-display text-[1.1rem] font-semibold tracking-tight text-ink">{s.t}</h3>
-                  <p className="mt-3 max-w-xs text-[14px] leading-[1.85] text-ink-500">{s.d}</p>
-                </div>
-              </Item>
-            ))}
-          </Stagger>
+      {/* numbers */}
+      <section className="sport-red" aria-label="Aureson in numbers">
+        <ul className={`${WRAP} grid grid-cols-2 gap-y-8 py-12 lg:grid-cols-4 lg:py-14`}>
+          {STATS.map((s) => (
+            <li key={s.label} className="px-2 lg:border-l lg:border-white/30 lg:pl-8 first:lg:border-l-0 first:lg:pl-0">
+              <p className="font-impact text-[3.4rem] font-extrabold leading-none sm:text-[4.4rem]">{s.to !== undefined ? <CountUp to={s.to} /> : s.text}{s.to === 50 && '%'}</p>
+              <p className="mt-2 max-w-[13rem] text-[15px] leading-snug text-white/85">{s.label}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <ProductShelf id="new-title" className={`${WRAP} py-16 sm:py-24`} kicker={newKicker} title={<TwoTone text={newTitle} />} linkTo="/shop?new=1" linkLabel="See all new" products={fresh} />
+
+      {/* services preview */}
+      {services.length > 0 && (
+        <section className="sport-sand" aria-labelledby="services-title">
+          <div className={`${WRAP} py-16 sm:py-24`}>
+            <Reveal className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+              <div><p className="kicker">What we do</p><h2 id="services-title" className="mt-5"><TwoTone text={servicesTitle} className="display-lg" /></h2></div>
+              <div className="max-w-md"><p className="lead">{servicesText}</p><Link to="/services" className="arrow-link mt-5">All services <ArrowUpRight size={15} /></Link></div>
+            </Reveal>
+            <Stagger className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" gap={0.07}>
+              {services.map((s, i) => {
+                const Icon = SERVICE_ICONS[i % SERVICE_ICONS.length];
+                return (
+                  <Item key={s.t + i}>
+                    <Link to="/services" className="group relative block h-full overflow-hidden rounded-lg bg-white p-7 transition-colors duration-500 hover:bg-ink hover:text-white">
+                      <span aria-hidden className="outline-text-thin absolute -right-2 -top-3 select-none font-impact text-[6rem] font-extrabold leading-none text-ink/15 transition-colors duration-500 group-hover:text-white/25">{String(i + 1).padStart(2, '0')}</span>
+                      <Icon size={30} strokeWidth={1.5} className="relative text-brand-500" aria-hidden />
+                      <h3 className="relative mt-10 font-display text-[1.15rem] font-bold">{s.t}</h3>
+                      <p className="relative mt-2 text-[15px] leading-relaxed text-ink-600 transition-colors duration-500 group-hover:text-white/70">{s.d}</p>
+                    </Link>
+                  </Item>
+                );
+              })}
+            </Stagger>
+          </div>
         </section>
       )}
 
@@ -179,18 +166,28 @@ export default function Home() {
       <ReviewsMarquee />
       <InstagramFeed />
 
-      {/* story band */}
-      <section className="mt-8 bg-pearl-200" aria-labelledby="story-title">
-        <Reveal className={`${WRAP} grid gap-8 py-16 sm:py-20 lg:grid-cols-2 lg:gap-24`}>
-          <div className="lg:pl-4"><p className="micro-caps text-ink-600">Rooted in Tiruppur. Crafted with purpose.</p><h2 id="story-title" className="mt-7 font-display text-[1.9rem] font-medium leading-tight tracking-tight text-ink sm:text-[2.2rem]">{lines(storyTitle).map((l) => <span key={l} className="block">{l}</span>)}</h2></div>
-          <div className="max-w-md">
-            <p className="text-[15px] leading-[1.9] text-ink-600">{storyText}</p>
-            <Link to="/about" className="arrow-link mt-6">Meet Aureson <ArrowUpRight size={15} /></Link>
+      {/* quick answers */}
+      {faq.length > 0 && (
+        <section className={`${WRAP} grid gap-10 py-16 sm:py-24 lg:grid-cols-[.8fr_1.2fr] lg:gap-20`} aria-labelledby="faq-title">
+          <Reveal>
+            <p className="kicker">Quick answers</p>
+            <h2 id="faq-title" className="display-md mt-5">Questions,<br /><span className="text-ink-400">answered.</span></h2>
+            <Link to="/faq" className="arrow-link mt-8">All FAQs <ArrowUpRight size={15} /></Link>
+          </Reveal>
+          <div className="border-t border-ink/15">
+            {faq.map((f) => (
+              <details key={f.q} className="group border-b border-ink/15">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 font-display text-[1.05rem] font-bold [&::-webkit-details-marker]:hidden">
+                  {f.q}<ChevronDown size={20} className="shrink-0 transition-transform duration-300 group-open:rotate-180 group-open:text-brand-500" aria-hidden />
+                </summary>
+                <p className="max-w-2xl pb-6 text-[16px] leading-[1.75] text-ink-600">{f.a}</p>
+              </details>
+            ))}
           </div>
-        </Reveal>
-      </section>
+        </section>
+      )}
 
-      <RecentlyViewed className={`${WRAP} pt-16`} />
+      <RecentlyViewed className={`${WRAP} pb-8`} />
     </>
   );
 }

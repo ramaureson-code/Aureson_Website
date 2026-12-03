@@ -2,20 +2,20 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Heart, LogOut, Menu, Package, Shield, ShoppingBag, User, X } from 'lucide-react';
-import { lockScroll, scrollToId } from '../lib/smooth';
+import { lockScroll } from '../lib/smooth';
 import { useCart } from '../lib/cart';
 import { useAuth } from '../lib/auth';
 import { useSite } from '../lib/content';
 import SearchBox from './SearchBox';
 import { useWishlist } from '../lib/wishlist';
 
-/** Main navigation, as on the reference site. Bulk orders is the header button; the rest live in the drawer and footer. */
-interface NavDef { to: string; label: string; end?: boolean; section?: string }
+/** Main navigation. Bulk orders is the header button; the rest live in the drawer and footer. */
+interface NavDef { to: string; label: string; end?: boolean }
 const NAV: NavDef[] = [
   { to: '/', label: 'Home', end: true },
   { to: '/shop', label: 'Shop' },
-  { to: '/', label: 'What we do', section: 'services' }, // a section of the home page, not a page of its own
-  { to: '/custom-tshirts', label: 'Customized T-shirts' },
+  { to: '/services', label: 'Services' },
+  { to: '/custom-tshirts', label: 'Custom T-shirts' },
   { to: '/about', label: 'About' },
   { to: '/contact', label: 'Contact' },
 ];
@@ -25,24 +25,6 @@ const MORE = [
   { to: '/wishlist', label: 'Wishlist' },
   { to: '/faq', label: 'FAQs' },
 ];
-
-/** True while the element with this id is in the middle of the screen (used to highlight its nav item). */
-function useSectionInView(id: string, enabled: boolean) {
-  const [inView, setInView] = useState(false);
-  useEffect(() => {
-    if (!enabled) { setInView(false); return; }
-    let io: IntersectionObserver | undefined; let timer = 0; let tries = 0;
-    const attach = () => {
-      const el = document.getElementById(id);
-      if (!el) { if (tries++ < 40) timer = window.setTimeout(attach, 100); return; }   // the page may still be mounting
-      io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { rootMargin: '-35% 0px -55% 0px' });
-      io.observe(el);
-    };
-    attach();
-    return () => { io?.disconnect(); window.clearTimeout(timer); };
-  }, [id, enabled]);
-  return inView;
-}
 
 /** True once the page has been scrolled a little. Two thresholds, so the header does not flicker around the edge. */
 function useScrolled() {
@@ -81,17 +63,6 @@ export default function Header() {
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => { setOpen(false); setMenu(false); }, [loc.pathname, loc.hash]);
-  const onHome = loc.pathname === '/';
-  const servicesInView = useSectionInView('services', onHome);
-  /** Home is lit only while "What we do" is off screen, so the two never look active together. */
-  const lit = (n: NavDef, routerActive: boolean) => (n.section ? onHome && servicesInView : n.to === '/' ? routerActive && !servicesInView : routerActive);
-  /** On the home page the section is reached by scrolling; from any other page the link opens the home page at the section. */
-  const jump = (id: string) => (e: React.MouseEvent) => {
-    setOpen(false);
-    if (!onHome) return;
-    e.preventDefault();
-    if (loc.hash !== '#' + id) nav({ pathname: '/', hash: '#' + id }); else scrollToId(id);
-  };
   useEffect(() => { lockScroll(open); return () => lockScroll(false); }, [open]);
   useEffect(() => {
     const h = (e: MouseEvent) => { if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenu(false); };
@@ -102,23 +73,15 @@ export default function Header() {
   const out = async () => { await signOut(); nav('/'); };
 
   return (
-    <header className={`sticky top-0 z-40 border-b hairline bg-pearl transition-shadow duration-300 ${scrolled ? 'shadow-[0_8px_24px_-18px_rgba(31,36,48,.35)]' : ''}`}>
+    <header className={`site-header sticky top-0 z-40 border-b hairline bg-pearl transition-shadow duration-300 ${scrolled ? 'shadow-[0_8px_24px_-18px_rgba(31,36,48,.35)]' : ''}`}>
       <div className={`mx-auto flex w-full max-w-[90rem] items-center gap-4 px-4 transition-[height] duration-300 ease-out motion-reduce:transition-none sm:px-8 lg:px-14 ${scrolled ? 'h-[3.75rem] sm:h-[4.5rem]' : 'h-[4.75rem] sm:h-[6.25rem]'}`}>
         <Brand className={`transition-[height] duration-300 ease-out motion-reduce:transition-none ${scrolled ? 'h-10 sm:h-12' : 'h-14 sm:h-[4.5rem]'}`} />
         <nav className="ml-auto hidden h-full items-stretch gap-8 lg:flex" aria-label="Main">
-          {NAV.map((n) => {
-            const cls = (on: boolean) => `nav-link relative flex items-center text-[15px] transition-colors ${on ? 'text-brand-500' : 'text-ink hover:text-brand-500'}`;
-            const bar = <motion.span layoutId="nav-underline" className="absolute inset-x-0 bottom-0 h-px bg-brand-500" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />;
-            if (n.section) {
-              const on = lit(n, false);
-              return <Link key={n.label} to={{ pathname: '/', hash: '#' + n.section }} onClick={jump(n.section)} className={cls(on)} aria-current={on ? 'location' : undefined}>{n.label}{on && bar}</Link>;
-            }
-            return (
-              <NavLink key={n.label} to={n.to} end={n.end} className={({ isActive }) => cls(lit(n, isActive))}>
-                {({ isActive }) => (<>{n.label}{lit(n, isActive) && bar}</>)}
-              </NavLink>
-            );
-          })}
+          {NAV.map((n) => (
+            <NavLink key={n.label} to={n.to} end={n.end} className={({ isActive }) => `nav-link relative flex items-center text-[15px] transition-colors ${isActive ? 'text-brand-500' : 'text-ink hover:text-brand-500'}`}>
+              {({ isActive }) => (<>{n.label}{isActive && <motion.span layoutId="nav-underline" className="absolute inset-x-0 bottom-0 h-0.5 bg-brand-500" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}</>)}
+            </NavLink>
+          ))}
         </nav>
 
         <div className="ml-auto flex items-center gap-1 lg:ml-12">
@@ -163,12 +126,9 @@ export default function Header() {
               initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', damping: 34, stiffness: 300 }}>
               <div className="mb-6 flex items-center justify-between"><Brand className="h-12" /><button className={iconBtn} onClick={() => setOpen(false)} aria-label="Close menu"><X size={20} /></button></div>
               <nav className="flex flex-1 flex-col overflow-y-auto" aria-label="Menu">
-                {NAV.map((n) => {
-                  const cls = (on: boolean) => `border-b hairline py-3.5 font-display text-xl font-semibold tracking-tight ${on ? 'text-brand-500' : 'text-ink'}`;
-                  return n.section
-                    ? <Link key={n.label} to={{ pathname: '/', hash: '#' + n.section }} onClick={jump(n.section)} className={cls(lit(n, false))}>{n.label}</Link>
-                    : <NavLink key={n.label} to={n.to} end={n.end} className={({ isActive }) => cls(lit(n, isActive))}>{n.label}</NavLink>;
-                })}
+                {NAV.map((n) => (
+                  <NavLink key={n.label} to={n.to} end={n.end} className={({ isActive }) => `border-b hairline py-3.5 font-display text-xl font-bold uppercase tracking-tight ${isActive ? 'text-brand-500' : 'text-ink'}`}>{n.label}</NavLink>
+                ))}
                 <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm text-ink-600">
                   {MORE.map((n) => <Link key={n.to} to={n.to} className="hover:text-brand-500">{n.label}</Link>)}
                 </div>
